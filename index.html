@@ -425,10 +425,95 @@
   </div>
 
   <!-- ==================== CONTENU DES ONGLETS ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 space-y-6">
 
     <!-- ==================== ONGLET 1 : TABLEAU DE BORD ==================== -->
     <div id="tab-dashboard" class="tab-content space-y-6">
+
+      <!-- ALERTE AUTOMATIQUE STOCK USINE FAIBLE (<= 15 T) -->
+      <div id="alerte-stock-faible" class="hidden rounded-2xl p-4 border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start space-x-3">
+          <div id="alerte-stock-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <h4 id="alerte-stock-titre" class="font-extrabold text-sm">Alerte Stock Usine Faible</h4>
+            <p id="alerte-stock-desc" class="text-xs opacity-90 mt-0.5">Il ne reste que peu de ciment disponible en usine. Pensez à anticiper votre prochaine commande CODIMAC.</p>
+          </div>
+        </div>
+        <button type="button" onclick="ouvrirReapproRapide100T()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-xs whitespace-nowrap transition flex items-center justify-center space-x-1.5 cursor-pointer">
+          <i class="fa-solid fa-plus-circle"></i>
+          <span>Réapprovisionner (+100 T)</span>
+        </button>
+      </div>
+
+      <!-- RÉSUMÉ DE LA JOURNÉE + ACTIONS RAPIDES & SAUVEGARDE -->
+      <div id="bloc-resume-journee" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base">
+              <i class="fa-solid fa-calendar-day"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Ma Journée — <span id="journee-date-label" class="text-amber-600">Aujourd'hui</span></h3>
+              <p class="text-[11px] text-slate-500">Activité enregistrée aujourd'hui et accès directs en 1 clic</p>
+            </div>
+          </div>
+
+          <!-- Boutons Actions Rapides & Export -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="openModal('modal-nouvelle-commande')" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg shadow-xs transition flex items-center space-x-1 cursor-pointer">
+              <i class="fa-solid fa-cart-plus"></i><span>+ Vente</span>
+            </button>
+            <button type="button" onclick="openModal('modal-paiement-rapide-client')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg shadow-xs transition flex items-center space-x-1 cursor-pointer">
+              <i class="fa-solid fa-hand-holding-dollar"></i><span>+ Encaisser</span>
+            </button>
+            <button type="button" onclick="openModal('modal-mouvement-stock')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-3 py-1.5 rounded-lg shadow-xs transition flex items-center space-x-1 cursor-pointer">
+              <i class="fa-solid fa-boxes-stacked"></i><span>+ Stock</span>
+            </button>
+            <button type="button" onclick="openModal('modal-paiement-codimac')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg shadow-xs transition flex items-center space-x-1 cursor-pointer">
+              <i class="fa-solid fa-receipt"></i><span>+ Reçu CODIMAC</span>
+            </button>
+            <span class="hidden sm:inline-block w-px h-5 bg-slate-200 mx-0.5"></span>
+            <button type="button" onclick="exporterExcelClients()" title="Exporter le tableau Clients au format Excel (.csv)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition flex items-center space-x-1 cursor-pointer">
+              <i class="fa-solid fa-file-excel"></i><span>Excel Clients</span>
+            </button>
+            <button type="button" onclick="exporterExcelStockCodimac()" title="Exporter Stock et Reçus CODIMAC au format Excel (.csv)" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition flex items-center space-x-1 cursor-pointer">
+              <i class="fa-solid fa-table"></i><span>Excel Stock/CODIMAC</span>
+            </button>
+            <button type="button" onclick="telechargerSauvegardeDB()" title="Télécharger une copie de sécurité complète de toute votre base" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition flex items-center space-x-1 cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-down"></i><span>Sauvegarde</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200/70 p-3 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold text-amber-800 uppercase">Sorties Usine du Jour</p>
+              <p id="journee-tonnes-sorties" class="text-lg font-black text-slate-900 mt-0.5">0 T</p>
+              <p id="journee-sacs-sortis" class="text-[11px] text-amber-700">0 sacs livrés</p>
+            </div>
+            <i class="fa-solid fa-truck-fast text-2xl text-amber-400"></i>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/70 p-3 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold text-emerald-800 uppercase">Encaissements Clients du Jour</p>
+              <p id="journee-encaisse-clients" class="text-lg font-black text-emerald-700 mt-0.5">0 FCFA</p>
+              <p id="journee-nb-encaisse" class="text-[11px] text-emerald-700">0 règlement reçu</p>
+            </div>
+            <i class="fa-solid fa-money-bill-wave text-2xl text-emerald-400"></i>
+          </div>
+          <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/70 p-3 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold text-indigo-800 uppercase">Versements CODIMAC du Jour</p>
+              <p id="journee-paye-codimac" class="text-lg font-black text-indigo-700 mt-0.5">0 FCFA</p>
+              <p id="journee-nb-codimac" class="text-[11px] text-indigo-700">0 reçu fournisseur</p>
+            </div>
+            <i class="fa-solid fa-building-columns text-2xl text-indigo-400"></i>
+          </div>
+        </div>
+      </div>
 
       <!-- ==================== BLOC MAÎTRE : BILAN FINANCIER GLOBAL & SITUATION NETTE (POINT CLAIR) ==================== -->
       <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-700/80 text-white relative overflow-hidden">
@@ -998,6 +1083,7 @@
                 <th class="p-3">Référence / Pièce</th>
                 <th class="p-3">Motif / Destination</th>
                 <th class="p-3">Stock Restant</th>
+                <th class="p-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="table-mouvements-stock" class="divide-y divide-slate-100 font-medium">
@@ -1052,10 +1138,37 @@
 
       <!-- Tableau Détaillé du Suivi des Paiements Partiels par Client -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+        <!-- SECTION SYNTHÈSE : 1 CLIENT = 1 FICHE CONSOLIDÉE -->
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-emerald-50/30 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-base flex items-center space-x-2">
+                <i class="fa-solid fa-users-viewfinder text-emerald-600"></i>
+                <span>Vue Rapide : 1 Client = 1 Fiche Consolidée</span>
+                <span id="badge-nb-debiteurs" class="text-[11px] bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded-full">0 débiteurs</span>
+              </h4>
+              <p class="text-xs text-slate-500">Toutes les commandes d'un même client regroupées automatiquement en un seul solde net</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-filtre-impayes-paiements" onclick="toggleFiltreImpayesPaiements()" class="text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition cursor-pointer">
+                <i class="fa-solid fa-filter"></i>
+                <span>🔴 Impayés uniquement</span>
+              </button>
+              <button type="button" onclick="exporterExcelClients()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1 transition cursor-pointer">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Excel</span>
+              </button>
+            </div>
+          </div>
+          <div id="grille-synthese-clients" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <!-- Cartes clients regroupées dynamiquement -->
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2 bg-slate-50">
           <div>
-            <h4 class="font-bold text-slate-800 text-base">État des Règlements par Client (Tranches & Soldes Restants)</h4>
-            <p class="text-xs text-slate-500">Cliquez sur "+ Encaisser" pour ajouter un nouveau versement partiel ou voir l’historique complet</p>
+            <h4 class="font-bold text-slate-800 text-base">Détail par Commande (Tranches & Soldes Restants)</h4>
+            <p class="text-xs text-slate-500">Cliquez sur "+ Encaisser" pour ajouter un versement partiel ou sur la liste pour modifier/supprimer une tranche</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="ouvrirModalRepertoireTelephones()" class="text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 shadow-xs" title="Modifier les numéros de téléphone des clients">
@@ -1141,6 +1254,7 @@
           </div>
           <div class="flex items-center space-x-2 text-xs">
             <button onclick="setFilterStatut('TOUS')" class="px-2.5 py-1 rounded bg-slate-200 text-slate-700 font-medium">Tous</button>
+            <button onclick="setFilterStatut('IMPAYES')" class="px-2.5 py-1 rounded bg-red-100 text-red-800 font-bold">🔴 Impayés</button>
             <button onclick="setFilterStatut('EN_ATTENTE')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-medium">En attente camion</button>
             <button onclick="setFilterStatut('SOUS_DISTRIBUTEUR')" class="px-2.5 py-1 rounded bg-purple-100 text-purple-800 font-medium">Sous-Distributeurs</button>
             <button onclick="setFilterStatut('LIVRE')" class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 font-medium">Livrés</button>
@@ -1326,6 +1440,7 @@
                 <th class="p-3">Tonnage Équiv.</th>
                 <th class="p-3">Montant Versé</th>
                 <th class="p-3">Statut</th>
+                <th class="p-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="table-recus-codimac" class="divide-y divide-slate-100 font-medium">
@@ -1758,6 +1873,14 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Montant Versé en FCFA *</label>
           <input type="number" id="recu-montant" placeholder="Ex: 1775000" class="w-full text-base font-bold text-emerald-700 px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-amber-500">
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            <button type="button" onclick="setPresetCodimacTonnes(10)" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">10 T</button>
+            <button type="button" onclick="setPresetCodimacTonnes(20)" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">20 T</button>
+            <button type="button" onclick="setPresetCodimacTonnes(25)" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">25 T</button>
+            <button type="button" onclick="setPresetCodimacTonnes(50)" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">50 T</button>
+            <button type="button" onclick="setPresetCodimacTonnes(100)" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">100 T</button>
+            <button type="button" onclick="setPresetCodimacSolde()" class="text-[10px] font-black bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded border border-emerald-300">⚡ Solder Tout</button>
+          </div>
           <p id="recu-tonnes-equiv" class="text-[11px] text-slate-500 mt-1">Équivalent en tonnes : 0 T</p>
         </div>
 
@@ -1830,6 +1953,13 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Quantité (Tonnes) *</label>
             <input type="number" id="cmd-quantite-tonnes" value="25" oninput="calculerTotauxCommande()" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 font-bold">
+            <div class="flex flex-wrap gap-1 mt-1">
+              <button type="button" onclick="setPresetTonnageCommande(5)" class="text-[10px] font-bold bg-slate-100 hover:bg-blue-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">5T</button>
+              <button type="button" onclick="setPresetTonnageCommande(10)" class="text-[10px] font-bold bg-slate-100 hover:bg-blue-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">10T</button>
+              <button type="button" onclick="setPresetTonnageCommande(20)" class="text-[10px] font-bold bg-slate-100 hover:bg-blue-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">20T</button>
+              <button type="button" onclick="setPresetTonnageCommande(25)" class="text-[10px] font-bold bg-slate-100 hover:bg-blue-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">25T</button>
+              <button type="button" onclick="setPresetTonnageCommande(50)" class="text-[10px] font-bold bg-slate-100 hover:bg-blue-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">50T</button>
+            </div>
             <span id="cmd-equiv-sacs" class="text-[10px] text-slate-500">= 500 sacs de 50 kg</span>
           </div>
           <div>
@@ -2042,6 +2172,13 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Tonnage (Tonnes) *</label>
             <input type="number" id="mvt-tonnage" value="25" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-amber-500 font-bold text-amber-800">
+            <div class="flex flex-wrap gap-1 mt-1">
+              <button type="button" onclick="document.getElementById('mvt-tonnage').value=5" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">5T</button>
+              <button type="button" onclick="document.getElementById('mvt-tonnage').value=10" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">10T</button>
+              <button type="button" onclick="document.getElementById('mvt-tonnage').value=20" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">20T</button>
+              <button type="button" onclick="document.getElementById('mvt-tonnage').value=25" class="text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">25T</button>
+              <button type="button" onclick="document.getElementById('mvt-tonnage').value=100" class="text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded border border-amber-300">100T</button>
+            </div>
           </div>
         </div>
 
@@ -2214,6 +2351,102 @@
       </div>
     </div>
   </div>
+
+
+  <!-- MODAL : MODIFIER UNE COMMANDE CLIENT (DROIT À L'ERREUR) -->
+  <div id="modal-modifier-commande" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-[85] hidden no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Modifier la Commande Client</h3>
+            <p class="text-xs text-slate-500">Corrigez le tonnage, prix ou coordonnées en toute sécurité</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-modifier-commande')" class="text-slate-400 hover:text-slate-600 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="edit-cmd-id">
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nom Client *</label>
+            <input type="text" id="edit-cmd-client" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Téléphone</label>
+            <input type="text" id="edit-cmd-tel" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Destination / Chantier</label>
+          <input type="text" id="edit-cmd-dest" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tonnage (T)</label>
+            <input type="number" step="0.5" id="edit-cmd-tonnage" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Prix / T</label>
+            <input type="number" id="edit-cmd-pu" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Créance ant.</label>
+            <input type="number" id="edit-cmd-ancienne" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold">
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex space-x-2">
+        <button type="button" onclick="closeModal('modal-modifier-commande')" class="flex-1 bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-lg">Annuler</button>
+        <button type="button" onclick="sauvegarderModificationCommande()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-2.5 rounded-lg shadow">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU FLOTTANT D'ACTIONS RAPIDES MOBILE -->
+  <div id="mobile-quick-menu" class="md:hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] hidden no-print flex items-end justify-center p-4 pb-20" onclick="if(event.target===this) toggleMobileQuickMenu(false)">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 shadow-2xl border border-slate-200 space-y-2">
+      <p class="text-xs font-extrabold text-slate-500 uppercase px-1">Action rapide terrain</p>
+      <button type="button" onclick="toggleMobileQuickMenu(false); openModal('modal-nouvelle-commande')" class="w-full flex items-center space-x-3 p-3 rounded-xl bg-blue-50 text-blue-900 font-bold text-xs">
+        <i class="fa-solid fa-cart-plus text-blue-600 text-base w-5"></i><span>Nouvelle Vente / Commande Client</span>
+      </button>
+      <button type="button" onclick="toggleMobileQuickMenu(false); openModal('modal-paiement-rapide-client')" class="w-full flex items-center space-x-3 p-3 rounded-xl bg-emerald-50 text-emerald-900 font-bold text-xs">
+        <i class="fa-solid fa-hand-holding-dollar text-emerald-600 text-base w-5"></i><span>Encaisser un Client</span>
+      </button>
+      <button type="button" onclick="toggleMobileQuickMenu(false); openModal('modal-mouvement-stock')" class="w-full flex items-center space-x-3 p-3 rounded-xl bg-amber-50 text-amber-900 font-bold text-xs">
+        <i class="fa-solid fa-boxes-stacked text-amber-600 text-base w-5"></i><span>Entrée / Sortie Stock Usine</span>
+      </button>
+      <button type="button" onclick="toggleMobileQuickMenu(false); openModal('modal-paiement-codimac')" class="w-full flex items-center space-x-3 p-3 rounded-xl bg-slate-100 text-slate-900 font-bold text-xs">
+        <i class="fa-solid fa-receipt text-slate-700 text-base w-5"></i><span>Enregistrer Reçu CODIMAC</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- BARRE DE NAVIGATION FIXE EN BAS SUR MOBILE -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 flex items-center justify-around text-[10px] font-bold text-slate-400 no-print shadow-2xl">
+    <button type="button" id="mnav-tab-dashboard" onclick="switchTab('tab-dashboard')" class="mnav-btn flex flex-col items-center py-1 px-2 rounded-lg text-amber-400">
+      <i class="fa-solid fa-chart-line text-base mb-0.5"></i><span>Accueil</span>
+    </button>
+    <button type="button" id="mnav-tab-paiements" onclick="switchTab('tab-paiements')" class="mnav-btn flex flex-col items-center py-1 px-2 rounded-lg">
+      <i class="fa-solid fa-users text-base mb-0.5"></i><span>Clients</span>
+    </button>
+    <button type="button" onclick="toggleMobileQuickMenu()" class="flex flex-col items-center -mt-5 bg-amber-500 text-slate-950 w-12 h-12 rounded-full justify-center shadow-lg border-4 border-slate-950 active:scale-95 transition">
+      <i class="fa-solid fa-plus text-lg"></i>
+    </button>
+    <button type="button" id="mnav-tab-stock" onclick="switchTab('tab-stock')" class="mnav-btn flex flex-col items-center py-1 px-2 rounded-lg">
+      <i class="fa-solid fa-boxes-stacked text-base mb-0.5"></i><span>Stock</span>
+    </button>
+    <button type="button" id="mnav-tab-dette" onclick="switchTab('tab-dette')" class="mnav-btn flex flex-col items-center py-1 px-2 rounded-lg">
+      <i class="fa-solid fa-building-columns text-base mb-0.5"></i><span>CODIMAC</span>
+    </button>
+  </nav>
 
   <!-- MODAL 8 : MODIFIER LE CODE PIN DE SÉCURITÉ -->
   <div id="modal-changer-pin" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-[100000] hidden no-print">
@@ -2602,7 +2835,7 @@ function dedoublonnerCommandes(liste) {
       return { disponible: solde, mouvements: affichage };
     }
 
-    // Algorithme de fusion intelligente : Aucune perte de données, fusionne PC et Smartphone
+    // Algorithme de fusion intelligente : respecte les suppressions (tombstones) et les modifications horodatées
     function fusionnerBases(dbA, dbB) {
       if (!dbA && !dbB) return {};
       if (!dbA) return JSON.parse(JSON.stringify(dbB));
@@ -2611,14 +2844,34 @@ function dedoublonnerCommandes(liste) {
       const fusion = Object.assign({}, dbA, dbB);
       if ((Number(dbA.codePINDate) || 0) > (Number(dbB.codePINDate) || 0)) { fusion.codePIN = dbA.codePIN; fusion.codePINDate = dbA.codePINDate; }
 
-      // 1. Fusion des commandes clients
+      // 0. Registre des suppressions (tombstones)
+      const sA = dbA.suppressions || {};
+      const sB = dbB.suppressions || {};
+      const unionIds = (a, b) => Array.from(new Set([].concat(a || [], b || []).map(String)));
+      const suppr = {
+        commandes: unionIds(sA.commandes, sB.commandes),
+        mouvementsStock: unionIds(sA.mouvementsStock, sB.mouvementsStock),
+        recusCODIMAC: unionIds(sA.recusCODIMAC, sB.recusCODIMAC),
+        paiementsClients: unionIds(sA.paiementsClients, sB.paiementsClients)
+      };
+      const setSupCmd = new Set(suppr.commandes);
+      const setSupMvt = new Set(suppr.mouvementsStock);
+      const setSupRecu = new Set(suppr.recusCODIMAC);
+      const setSupPay = new Set(suppr.paiementsClients);
+      fusion.suppressions = suppr;
+
+      // 1. Commandes clients
       const cmdsA = Array.isArray(dbA.commandesClients) ? dbA.commandesClients : [];
       const cmdsB = Array.isArray(dbB.commandesClients) ? dbB.commandesClients : [];
       const mapCmds = new Map();
 
-      cmdsA.forEach(c => mapCmds.set(String(c.id || c.client), Object.assign({}, c)));
+      cmdsA.forEach(c => {
+        if (!c || setSupCmd.has(String(c.id))) return;
+        mapCmds.set(String(c.id || c.client), Object.assign({}, c));
+      });
 
       cmdsB.forEach(cB => {
+        if (!cB || setSupCmd.has(String(cB.id))) return;
         const cle = String(cB.id || cB.client);
         if (!mapCmds.has(cle)) {
           mapCmds.set(cle, Object.assign({}, cB));
@@ -2627,25 +2880,38 @@ function dedoublonnerCommandes(liste) {
           const paiementsA = Array.isArray(cA.paiements) ? cA.paiements : [];
           const paiementsB = Array.isArray(cB.paiements) ? cB.paiements : [];
           const mapP = new Map();
-          paiementsA.forEach(p => mapP.set(String(p.id || p.date + p.montant), p));
-          paiementsB.forEach(p => mapP.set(String(p.id || p.date + p.montant), p));
+          paiementsA.forEach(p => { if (p && !setSupPay.has(String(p.id))) mapP.set(String(p.id || p.date + p.montant), p); });
+          paiementsB.forEach(p => {
+            if (!p || setSupPay.has(String(p.id))) return;
+            const k = String(p.id || p.date + p.montant);
+            const prev = mapP.get(k);
+            if (!prev || (Number(p.maj) || 0) >= (Number(prev.maj) || 0)) mapP.set(k, p);
+          });
 
+          const aPlusRecent = (Number(cA.maj) || 0) > (Number(cB.maj) || 0);
+          const base = aPlusRecent ? Object.assign({}, cB, cA) : Object.assign({}, cA, cB);
           const statutLivraison = (cA.statutLivraison === 'LIVRE' || cB.statutLivraison === 'LIVRE')
             ? 'LIVRE'
-            : (cB.statutLivraison || cA.statutLivraison);
+            : base.statutLivraison;
 
-          mapCmds.set(cle, Object.assign({}, cA, cB, {
-            paiements: Array.from(mapP.values()).filter(p => (Number(p.montant) || 0) > 0 && !(String(cB.id || cA.id) === '103' && (String(p.id) === '1' || (p.ref && p.ref.includes('20 Tonnes réglées'))))),
+          mapCmds.set(cle, Object.assign({}, base, {
+            paiements: Array.from(mapP.values()).filter(p => (Number(p.montant) || 0) > 0 && !setSupPay.has(String(p.id)) && !(String(cB.id || cA.id) === '103' && (String(p.id) === '1' || (p.ref && p.ref.includes('20 Tonnes réglées'))))),
             statutLivraison: statutLivraison,
-            telephone: cB.telephone || cA.telephone,
-            chauffeurAssigne: cB.chauffeurAssigne || cA.chauffeurAssigne
+            telephone: base.telephone || cA.telephone || cB.telephone,
+            chauffeurAssigne: base.chauffeurAssigne || cA.chauffeurAssigne || cB.chauffeurAssigne
           }));
         }
       });
 
-      fusion.commandesClients = dedoublonnerCommandes(Array.from(mapCmds.values()));
+      const cmdsPropres = Array.from(mapCmds.values()).map(c => {
+        if (Array.isArray(c.paiements)) {
+          c.paiements = c.paiements.filter(p => p && (Number(p.montant) || 0) > 0 && !setSupPay.has(String(p.id)));
+        }
+        return c;
+      });
+      fusion.commandesClients = dedoublonnerCommandes(cmdsPropres);
 
-      // 2. Dette CODIMAC (Dynamique : préserve toujours le cycle le plus élevé)
+      // 2. Dette CODIMAC (Dynamique)
       const detteA = dbA.detteActive || {};
       const detteB = dbB.detteActive || {};
       const totalA = Number(detteA.montantTotal) || ((Number(detteA.detteAnterieure) || 0) + (Number(detteA.nouvelleCommandeMontant) || 0)) || 12263000;
@@ -2685,14 +2951,24 @@ function dedoublonnerCommandes(liste) {
         rapTonnes: Math.max(0, Math.round((rapMontant / 71000) * 10) / 10)
       });
 
-      // 3. Stock Usine (Calcul exact depuis les mouvements — fin définitive du bug Math.min)
+      // 3. Stock Usine (Calcul exact depuis les mouvements, avec respect des suppressions et modifications)
       const stockA = dbA.stockUsine || {};
       const stockB = dbB.stockUsine || {};
       const mvtsA = Array.isArray(stockA.mouvements) ? stockA.mouvements : [];
       const mvtsB = Array.isArray(stockB.mouvements) ? stockB.mouvements : [];
       const mapM = new Map();
-      mvtsA.forEach(m => mapM.set(String(m.id || m.reference), Object.assign({}, m)));
-      mvtsB.forEach(m => mapM.set(String(m.id || m.reference), Object.assign({}, m)));
+      mvtsA.forEach(m => {
+        if (!m || setSupMvt.has(String(m.id))) return;
+        mapM.set(String(m.id || m.reference), Object.assign({}, m));
+      });
+      mvtsB.forEach(m => {
+        if (!m || setSupMvt.has(String(m.id))) return;
+        const k = String(m.id || m.reference);
+        const prev = mapM.get(k);
+        if (!prev || (Number(m.maj) || 0) >= (Number(prev.maj) || 0)) {
+          mapM.set(k, Object.assign({}, m));
+        }
+      });
 
       const mvtsFusionnes = Array.from(mapM.values());
       let dispo = 0;
@@ -2718,38 +2994,35 @@ function dedoublonnerCommandes(liste) {
       chB.forEach(c => mapCh.set(String(c.nom || c.tel).toLowerCase(), c));
       fusion.repertoireChauffeurs = Array.from(mapCh.values());
 
-      // 5. Table CHAUFFEURS (clé unique = téléphone) avec suppressions/purges propagées
+      // 5. Table CHAUFFEURS
       (function () {
         const resetMax = Math.max(Number(dbA.chauffeursReset) || 0, Number(dbB.chauffeursReset) || 0);
-        const suppr = Object.assign({}, dbA.chauffeursSupprimes || {});
+        const supprCh = Object.assign({}, dbA.chauffeursSupprimes || {});
         Object.keys(dbB.chauffeursSupprimes || {}).forEach(k => {
-          suppr[k] = Math.max(Number(suppr[k]) || 0, Number(dbB.chauffeursSupprimes[k]) || 0);
+          supprCh[k] = Math.max(Number(supprCh[k]) || 0, Number(dbB.chauffeursSupprimes[k]) || 0);
         });
         const mapChf = new Map();
         [].concat(dbA.chauffeurs || [], dbB.chauffeurs || []).forEach(c => {
           if (!c || !c.telephone) return;
           const ts = Number(c.maj) || Number(c.date_creation) || 0;
           if (ts <= resetMax) return;
-          if (ts <= (Number(suppr[c.telephone]) || 0)) return;
+          if (ts <= (Number(supprCh[c.telephone]) || 0)) return;
           const prev = mapChf.get(c.telephone);
           if (!prev || ts >= (Number(prev.maj) || Number(prev.date_creation) || 0)) mapChf.set(c.telephone, c);
         });
         fusion.chauffeurs = Array.from(mapChf.values());
         fusion.chauffeursReset = resetMax;
-        fusion.chauffeursSupprimes = suppr;
+        fusion.chauffeursSupprimes = supprCh;
       })();
 
-      // 6. Reçus CODIMAC & historique des commandes fournisseur : fusion sans perte
+      // 6. Reçus CODIMAC & historique
       (function () {
-        const cle = r => {
-          const n = String(r.numero || '').replace(/\D/g, '').replace(/^0+/, '');
-          return (n ? n : 'id' + r.id) + '|' + (Number(r.montant) || 0);
-        };
         const mapR = new Map();
         [].concat(dbA.recusCODIMAC || [], dbB.recusCODIMAC || []).forEach(r => {
-          if (!r) return;
-          const k = cle(r);
-          if (!mapR.has(k)) mapR.set(k, r);
+          if (!r || setSupRecu.has(String(r.id))) return;
+          const k = String(r.id);
+          const prev = mapR.get(k);
+          if (!prev || (Number(r.maj) || 0) >= (Number(prev.maj) || 0)) mapR.set(k, r);
         });
         fusion.recusCODIMAC = Array.from(mapR.values()).sort((x, y) => (Number(y.id) || 0) - (Number(x.id) || 0));
 
@@ -2765,18 +3038,17 @@ function dedoublonnerCommandes(liste) {
           return (ix < 0 ? 999 : ix) - (iy < 0 ? 999 : iy);
         });
 
-        // Paiements enregistrés dans l'application (ids horodatés) => jamais moins que leur somme
         const sommeNouveaux = fusion.recusCODIMAC.filter(r => Number(r.id) > 1e12).reduce((a, r) => a + (Number(r.montant) || 0), 0);
         if (fusion.detteActive) {
-          const paye = Math.max(Number(fusion.detteActive.montantPaye) || 0, sommeNouveaux);
-          fusion.detteActive.montantPaye = paye;
-          fusion.detteActive.tonnesPayees = Math.round((paye / 71000) * 10) / 10;
-          fusion.detteActive.rapMontant = Math.max(0, (Number(fusion.detteActive.montantTotal) || 19363000) - paye);
+          const payeRecalc = (setSupRecu.size > 0 || fusion.recusCODIMAC.some(r => r.maj))
+            ? sommeNouveaux
+            : Math.max(Number(fusion.detteActive.montantPaye) || 0, sommeNouveaux);
+          fusion.detteActive.montantPaye = payeRecalc;
+          fusion.detteActive.tonnesPayees = Math.round((payeRecalc / 71000) * 10) / 10;
+          fusion.detteActive.rapMontant = Math.max(0, (Number(fusion.detteActive.montantTotal) || 19363000) - payeRecalc);
           fusion.detteActive.rapTonnes = Math.max(0, Math.round((fusion.detteActive.rapMontant / 71000) * 10) / 10);
         }
       })();
-
-
 
       fusion.lastUpdated = Date.now();
       return fusion;
@@ -2988,6 +3260,10 @@ function dedoublonnerCommandes(liste) {
         activeBtn.classList.add('bg-slate-800', 'text-white');
         activeBtn.classList.remove('text-slate-300');
       }
+
+      document.querySelectorAll('.mnav-btn').forEach(b => b.classList.remove('text-amber-400'));
+      const mBtn = document.getElementById('mnav-' + tabId);
+      if (mBtn) mBtn.classList.add('text-amber-400');
 
       if (tabId === 'tab-rapports') {
         genererRapport('BILAN_GLOBAL');
@@ -3768,8 +4044,14 @@ function dedoublonnerCommandes(liste) {
             '<div class="text-right">' +
               '<span class="font-black text-emerald-700 text-sm">' + fmtCFA(p.montant) + '</span>' +
               '<div>' +
-                '<button onclick="imprimerRecuPaiementClientDirect(' + cmd.id + ', ' + p.id + ')" class="text-[10px] text-blue-600 hover:underline">' +
+                '<button onclick="imprimerRecuPaiementClientDirect(' + cmd.id + ', ' + p.id + ')" class="text-[10px] text-blue-600 hover:underline mr-2">' +
                   '<i class="fa-solid fa-print"></i> Reçu' +
+                '</button>' +
+                '<button onclick="modifierPaiementClient(' + cmd.id + ', ' + p.id + ')" class="text-[10px] text-amber-700 hover:underline mr-2" title="Modifier montant">' +
+                  '<i class="fa-solid fa-pen"></i>' +
+                '</button>' +
+                '<button onclick="supprimerPaiementClient(' + cmd.id + ', ' + p.id + ')" class="text-[10px] text-red-600 hover:underline" title="Supprimer cette tranche">' +
+                  '<i class="fa-solid fa-trash"></i>' +
                 '</button>' +
               '</div>' +
             '</div>' +
@@ -4441,6 +4723,12 @@ function dedoublonnerCommandes(liste) {
           '<td class="p-3 font-mono font-bold text-amber-700">' + m.reference + '</td>' +
           '<td class="p-3 text-slate-700">' + m.motif + '</td>' +
           '<td class="p-3 font-black text-slate-900 text-sm">' + m.stockApres + ' T</td>' +
+          '<td class="p-3 text-right whitespace-nowrap space-x-1">' +
+            (Number(m.id) > 2 ? (
+              '<button onclick="modifierMouvementStock(' + m.id + ')" class="text-blue-600 hover:bg-blue-50 px-1.5 py-1 rounded text-[11px]" title="Modifier ce mouvement"><i class="fa-solid fa-pen"></i></button>' +
+              '<button onclick="supprimerMouvementStock(' + m.id + ')" class="text-red-600 hover:bg-red-50 px-1.5 py-1 rounded text-[11px]" title="Supprimer ce mouvement"><i class="fa-solid fa-trash"></i></button>'
+            ) : '<span class="text-[10px] text-slate-300">Base</span>') +
+          '</td>' +
         '</tr>';
       });
 
@@ -4450,7 +4738,8 @@ function dedoublonnerCommandes(liste) {
       DB.commandesClients.forEach(c => {
         const paye = getTotalPayeClient(c);
         const rap = getRapClient(c);
-        const pct = Math.round((paye / c.totalVente) * 100);
+        if (window.filtreImpayesPaiements && rap <= 0) return;
+        const pct = c.totalVente > 0 ? Math.min(100, Math.round((paye / c.totalVente) * 100)) : 100;
         const isSolde = rap === 0;
         const isSousDist = c.canal === 'SOUS_DISTRIBUTEUR';
 
@@ -4565,7 +4854,7 @@ function dedoublonnerCommandes(liste) {
           badgePaiement = '<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-[10px] font-bold">Acompte (' + fmtCFA(paye) + ')<br><b class="text-red-700">Reste: ' + fmtCFA(rap) + '</b></span>';
         }
 
-        tbCmds.innerHTML += '<tr class="hover:bg-slate-50 transition">' +
+        tbCmds.innerHTML += '<tr class="hover:bg-slate-50 transition" data-rap="' + rap + '">' +
           '<td class="p-3 text-slate-500">' + c.date + '</td>' +
           '<td class="p-3 font-bold text-slate-900">' +
             (isSousDist ? '<span class="bg-purple-100 text-purple-800 text-[9px] px-1.5 py-0.5 rounded font-black mr-1 uppercase">Sous-Distr.</span>' : '') +
@@ -4588,12 +4877,15 @@ function dedoublonnerCommandes(liste) {
             '<button onclick="ouvrirModalPaiementPourCommande(' + c.id + ')" class="text-emerald-700 hover:text-emerald-900 font-bold text-xs" title="Encaisser">' +
               '<i class="fa-solid fa-plus-circle"></i>' +
             '</button>' +
-            '<button onclick="modifierTelephoneDirect(' + c.id + ')" class="text-blue-700 hover:text-blue-900 font-bold text-xs" title="Modifier téléphone">' +
-              '<i class="fa-solid fa-phone"></i>' +
+            '<button onclick="ouvrirModalModifierCommande(' + c.id + ')" class="text-blue-600 hover:bg-blue-50 px-1.5 py-1 rounded text-xs" title="Modifier cette commande">' +
+              '<i class="fa-solid fa-pen"></i>' +
+            '</button>' +
+            '<button onclick="supprimerCommandeClient(' + c.id + ')" class="text-red-600 hover:bg-red-50 px-1.5 py-1 rounded text-xs" title="Supprimer cette commande">' +
+              '<i class="fa-solid fa-trash"></i>' +
             '</button>' +
             (!isSousDist && c.statutLivraison === 'EN_ATTENTE' 
-              ? '<button onclick="validerEnlevementDirect(' + c.id + ')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] px-2.5 py-1 rounded shadow-xs flex items-center space-x-1 cursor-pointer"><i class="fa-solid fa-truck-ramp-box"></i><span>Valider Enlèvement (-' + c.tonnage + 'T)</span></button>'
-              : '<span class="text-slate-400 text-[10px]"><i class="fa-solid fa-check"></i> Prêt</span>') +
+              ? '<button onclick="validerEnlevementDirect(' + c.id + ')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] px-2.5 py-1 rounded shadow-xs inline-flex items-center space-x-1 cursor-pointer"><i class="fa-solid fa-truck-ramp-box"></i><span>Valider Enlèvement (-' + c.tonnage + 'T)</span></button>'
+              : '') +
           '</td>' +
         '</tr>';
       });
@@ -4610,6 +4902,12 @@ function dedoublonnerCommandes(liste) {
           '<td class="p-3 font-bold text-slate-800">' + r.tonnes + ' T</td>' +
           '<td class="p-3 font-black text-emerald-700 text-sm">' + fmtCFA(r.montant) + '</td>' +
           '<td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">Encaissé par CODIMAC</span></td>' +
+          '<td class="p-3 text-right whitespace-nowrap space-x-1">' +
+            (Number(r.id) > 1e12 ? (
+              '<button onclick="modifierRecuCODIMAC(' + r.id + ')" class="text-blue-600 hover:bg-blue-50 px-1.5 py-1 rounded text-[11px]" title="Modifier ce reçu"><i class="fa-solid fa-pen"></i></button>' +
+              '<button onclick="supprimerRecuCODIMAC(' + r.id + ')" class="text-red-600 hover:bg-red-50 px-1.5 py-1 rounded text-[11px]" title="Supprimer ce reçu"><i class="fa-solid fa-trash"></i></button>'
+            ) : '<span class="text-[10px] text-slate-300">Archive</span>') +
+          '</td>' +
         '</tr>';
       });
 
@@ -4651,6 +4949,7 @@ function dedoublonnerCommandes(liste) {
           '</td>' +
         '</tr>';
       });
+      if (typeof renderUxUpgrades === 'function') renderUxUpgrades();
     }
 
     function ouvrirDispatchPourCommande(cmdId) {
@@ -5442,10 +5741,429 @@ function dedoublonnerCommandes(liste) {
       const rows = document.querySelectorAll('#table-toutes-commandes tr');
       rows.forEach(r => {
         if (statut === 'TOUS') r.style.display = '';
+        else if (statut === 'IMPAYES') r.style.display = (Number(r.getAttribute('data-rap')) || 0) > 0 ? '' : 'none';
         else if (statut === 'EN_ATTENTE') r.style.display = r.innerText.includes('En attente') ? '' : 'none';
         else if (statut === 'SOUS_DISTRIBUTEUR') r.style.display = r.innerText.includes('Sous-Distributeur') || r.innerText.includes('autonome') ? '' : 'none';
         else if (statut === 'LIVRE') r.style.display = r.innerText.includes('Livré') ? '' : 'none';
       });
+    }
+
+
+    // ==================== PACK ERGONOMIE PRO (6 AMÉLIORATIONS TERRAIN) ====================
+    window.filtreImpayesPaiements = false;
+
+    function ensureSuppressions() {
+      if (!DB.suppressions) {
+        DB.suppressions = { commandes: [], mouvementsStock: [], recusCODIMAC: [], paiementsClients: [] };
+      }
+      ['commandes', 'mouvementsStock', 'recusCODIMAC', 'paiementsClients'].forEach(k => {
+        if (!Array.isArray(DB.suppressions[k])) DB.suppressions[k] = [];
+      });
+      return DB.suppressions;
+    }
+
+    function toggleMobileQuickMenu(forceState) {
+      const el = document.getElementById('mobile-quick-menu');
+      if (!el) return;
+      if (typeof forceState === 'boolean') {
+        el.classList.toggle('hidden', !forceState);
+      } else {
+        el.classList.toggle('hidden');
+      }
+    }
+
+    function ouvrirReapproRapide100T() {
+      openModal('modal-mouvement-stock');
+      const sel = document.getElementById('mvt-type');
+      if (sel) { sel.value = 'ENTREE'; actualiserOptionsMotifStock(); }
+      const t = document.getElementById('mvt-tonnage');
+      if (t) t.value = 100;
+      const chk = document.getElementById('mvt-ouvrir-dette-codimac');
+      if (chk) chk.checked = true;
+    }
+
+    function setPresetTonnageCommande(t) {
+      const el = document.getElementById('cmd-quantite-tonnes');
+      if (el) {
+        el.value = t;
+        if (typeof calculerTotauxCommande === 'function') calculerTotauxCommande();
+      }
+    }
+
+    function setPresetCodimacTonnes(t) {
+      const m = t * 71000;
+      const el = document.getElementById('recu-montant');
+      if (el) {
+        el.value = m;
+        const eq = document.getElementById('recu-tonnes-equiv');
+        if (eq) eq.innerText = 'Équivalent en tonnes : ' + t + ' T (' + fmtCFA(m) + ')';
+      }
+    }
+
+    function setPresetCodimacSolde() {
+      const reste = Number(DB.detteActive && DB.detteActive.rapMontant) || 0;
+      const el = document.getElementById('recu-montant');
+      if (el) {
+        el.value = reste;
+        const eq = document.getElementById('recu-tonnes-equiv');
+        if (eq) eq.innerText = 'Solde complet : ' + (Math.round((reste / 71000) * 10) / 10) + ' T (' + fmtCFA(reste) + ')';
+      }
+    }
+
+    function toggleFiltreImpayesPaiements() {
+      window.filtreImpayesPaiements = !window.filtreImpayesPaiements;
+      const btn = document.getElementById('btn-filtre-impayes-paiements');
+      if (btn) {
+        if (window.filtreImpayesPaiements) {
+          btn.className = 'text-xs bg-red-600 hover:bg-red-500 text-white border border-red-700 font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 shadow-xs transition cursor-pointer';
+          btn.innerHTML = '<i class="fa-solid fa-check"></i><span>🔴 Impayés uniquement (ACTIF)</span>';
+        } else {
+          btn.className = 'text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition cursor-pointer';
+          btn.innerHTML = '<i class="fa-solid fa-filter"></i><span>🔴 Impayés uniquement</span>';
+        }
+      }
+      rafraichirInterface();
+    }
+
+    function renderUxUpgrades() {
+      // 1. Alerte Stock Usine Faible (<= 15 T)
+      const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? Number(DB.stockUsine.disponible) : 0;
+      const alerteEl = document.getElementById('alerte-stock-faible');
+      if (alerteEl) {
+        if (stockDispo <= 15) {
+          alerteEl.classList.remove('hidden');
+          const critique = stockDispo <= 5;
+          alerteEl.className = critique
+            ? 'rounded-2xl p-4 border border-red-300 bg-red-50 text-red-950 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3'
+            : 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-950 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          const ico = document.getElementById('alerte-stock-icon');
+          if (ico) ico.className = critique
+            ? 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center text-lg shrink-0 animate-pulse'
+            : 'w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg shrink-0';
+          const titre = document.getElementById('alerte-stock-titre');
+          const desc = document.getElementById('alerte-stock-desc');
+          if (titre) titre.innerText = critique
+            ? '⚠️ Stock Usine Critique : il ne reste que ' + stockDispo + ' Tonne(s) (' + Math.round(stockDispo * 20) + ' sacs) !'
+            : '⚠️ Stock Usine Faible : ' + stockDispo + ' Tonnes disponibles (' + Math.round(stockDispo * 20) + ' sacs)';
+          if (desc) desc.innerText = 'Anticipez votre prochaine dotation CODIMAC (100 T) pour éviter toute rupture de livraison.';
+        } else {
+          alerteEl.classList.add('hidden');
+        }
+      }
+
+      // 2. Résumé de la Journée (aujourd'hui)
+      const auj = new Date().toLocaleDateString('fr-FR');
+      const lblDate = document.getElementById('journee-date-label');
+      if (lblDate) lblDate.innerText = auj;
+
+      const mvtsJour = ((DB.stockUsine && DB.stockUsine.mouvements) || []).filter(m => m.date === auj && m.type === 'SORTIE' && m.reference !== 'REGUL-STOCK-1912');
+      const tonnesJour = mvtsJour.reduce((s, m) => s + (Number(m.tonnage) || 0), 0);
+      const elTJ = document.getElementById('journee-tonnes-sorties');
+      const elSJ = document.getElementById('journee-sacs-sortis');
+      if (elTJ) elTJ.innerText = tonnesJour + ' Tonnes';
+      if (elSJ) elSJ.innerText = Math.round(tonnesJour * 20) + ' sacs (' + mvtsJour.length + ' sortie' + (mvtsJour.length > 1 ? 's' : '') + ')';
+
+      let encJour = 0, nbEncJour = 0;
+      (DB.commandesClients || []).forEach(c => {
+        (c.paiements || []).forEach(p => {
+          if (p.date === auj && (Number(p.montant) || 0) > 0) {
+            encJour += Number(p.montant) || 0;
+            nbEncJour++;
+          }
+        });
+      });
+      const elEJ = document.getElementById('journee-encaisse-clients');
+      const elNEJ = document.getElementById('journee-nb-encaisse');
+      if (elEJ) elEJ.innerText = fmtCFA(encJour);
+      if (elNEJ) elNEJ.innerText = nbEncJour + ' règlement' + (nbEncJour > 1 ? 's' : '') + ' reçu' + (nbEncJour > 1 ? 's' : '');
+
+      const codJour = (DB.recusCODIMAC || []).filter(r => r.date === auj);
+      const sumCodJour = codJour.reduce((s, r) => s + (Number(r.montant) || 0), 0);
+      const elCJ = document.getElementById('journee-paye-codimac');
+      const elNCJ = document.getElementById('journee-nb-codimac');
+      if (elCJ) elCJ.innerText = fmtCFA(sumCodJour);
+      if (elNCJ) elNCJ.innerText = codJour.length + ' reçu' + (codJour.length > 1 ? 's' : '') + ' fournisseur';
+
+      // 3. Vue Synthèse par Client (1 Client = 1 Fiche Consolidée)
+      const grille = document.getElementById('grille-synthese-clients');
+      if (grille) {
+        const groupes = new Map();
+        (DB.commandesClients || []).forEach(c => {
+          const cle = (c.client || 'Client').trim().toLowerCase();
+          if (!groupes.has(cle)) {
+            groupes.set(cle, {
+              nom: (c.client || 'Client').trim(),
+              tel: c.telephone || '',
+              nbCmds: 0,
+              tonnes: 0,
+              totalVente: 0,
+              paye: 0,
+              rap: 0,
+              pu: Number(c.prixVenteTonne) || 75000,
+              cmdImpayeeId: null,
+              refCmdId: c.id
+            });
+          }
+          const g = groupes.get(cle);
+          const p = getTotalPayeClient(c);
+          const r = getRapClient(c);
+          g.nbCmds++;
+          g.tonnes += Number(c.tonnage) || 0;
+          g.totalVente += Number(c.totalVente) || 0;
+          g.paye += p;
+          g.rap += r;
+          if (!g.tel && c.telephone) g.tel = c.telephone;
+          if (r > 0 && !g.cmdImpayeeId) g.cmdImpayeeId = c.id;
+        });
+
+        const liste = Array.from(groupes.values()).sort((a, b) => b.rap - a.rap);
+        const nbDebiteurs = liste.filter(g => g.rap > 0).length;
+        const badgeDeb = document.getElementById('badge-nb-debiteurs');
+        if (badgeDeb) badgeDeb.innerText = nbDebiteurs + ' débiteur' + (nbDebiteurs > 1 ? 's' : '');
+
+        const aAfficher = window.filtreImpayesPaiements ? liste.filter(g => g.rap > 0) : liste;
+        if (aAfficher.length === 0) {
+          grille.innerHTML = '<div class="col-span-full text-center py-4 text-xs text-emerald-700 font-bold bg-emerald-50 rounded-xl border border-emerald-200">🎉 Aucun client impayé à afficher !</div>';
+        } else {
+          grille.innerHTML = aAfficher.map(g => {
+            const isSolde = g.rap <= 0;
+            const eqT = Math.round((g.rap / g.pu) * 10) / 10;
+            const targetId = g.cmdImpayeeId || g.refCmdId;
+            return '<div class="rounded-xl p-3.5 bg-white border ' + (isSolde ? 'border-emerald-200/80' : 'border-amber-300/90 shadow-xs') + ' flex flex-col justify-between gap-2.5">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div>' +
+                  '<div class="flex items-center space-x-1.5">' +
+                    '<span class="font-extrabold text-slate-900 text-sm">' + g.nom + '</span>' +
+                    '<span class="text-[10px] bg-slate-100 text-slate-600 font-bold px-1.5 py-0.5 rounded">' + g.nbCmds + ' cmd • ' + g.tonnes + ' T</span>' +
+                  '</div>' +
+                  '<p class="text-[11px] font-mono text-slate-500 mt-0.5">' + (g.tel || 'Tél non renseigné') + '</p>' +
+                '</div>' +
+                '<span class="' + (isSolde ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800') + ' text-[10px] font-black px-2 py-0.5 rounded-full whitespace-nowrap">' +
+                  (isSolde ? '✅ SOLDÉ' : 'DÛ : ' + eqT + ' T') +
+                '</span>' +
+              '</div>' +
+              '<div class="grid grid-cols-3 gap-1.5 text-[11px] bg-slate-50 rounded-lg p-2 border border-slate-100">' +
+                '<div><span class="text-slate-400 block text-[10px]">Facturé</span><strong class="text-slate-800">' + fmtCFA(g.totalVente) + '</strong></div>' +
+                '<div><span class="text-slate-400 block text-[10px]">Payé</span><strong class="text-emerald-700">' + fmtCFA(g.paye) + '</strong></div>' +
+                '<div><span class="text-slate-400 block text-[10px]">Reste Net</span><strong class="' + (isSolde ? 'text-emerald-600' : 'text-red-700') + '">' + fmtCFA(g.rap) + '</strong></div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<button type="button" onclick="ouvrirModalPaiementPourCommande(' + targetId + ')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] py-1.5 rounded-lg transition cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Encaisser</button>' +
+                '<button type="button" onclick="relancerClientWhatsApp(' + targetId + ')" class="flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] py-1.5 rounded-lg transition cursor-pointer"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+      }
+    }
+
+    // ==================== DROIT À L'ERREUR : MODIFIER / SUPPRIMER ====================
+    function ouvrirModalModifierCommande(cmdId) {
+      const cmd = (DB.commandesClients || []).find(c => String(c.id) === String(cmdId));
+      if (!cmd) return;
+      document.getElementById('edit-cmd-id').value = cmd.id;
+      document.getElementById('edit-cmd-client').value = cmd.client || '';
+      document.getElementById('edit-cmd-tel').value = cmd.telephone || '';
+      document.getElementById('edit-cmd-dest').value = cmd.destination || '';
+      document.getElementById('edit-cmd-tonnage').value = Number(cmd.tonnage) || 0;
+      document.getElementById('edit-cmd-pu').value = Number(cmd.prixVenteTonne) || 75000;
+      document.getElementById('edit-cmd-ancienne').value = Number(cmd.ancienneDette) || 0;
+      openModal('modal-modifier-commande');
+    }
+
+    function sauvegarderModificationCommande() {
+      const id = document.getElementById('edit-cmd-id').value;
+      const cmd = (DB.commandesClients || []).find(c => String(c.id) === String(id));
+      if (!cmd) return;
+      const client = document.getElementById('edit-cmd-client').value.trim();
+      const tonnage = Number(document.getElementById('edit-cmd-tonnage').value) || 0;
+      const pu = Number(document.getElementById('edit-cmd-pu').value) || 75000;
+      const ancienne = Number(document.getElementById('edit-cmd-ancienne').value) || 0;
+      if (!client || tonnage <= 0) {
+        alert("Veuillez renseigner un nom de client et un tonnage supérieur à 0.");
+        return;
+      }
+      cmd.client = client;
+      cmd.telephone = document.getElementById('edit-cmd-tel').value.trim();
+      cmd.destination = document.getElementById('edit-cmd-dest').value.trim();
+      cmd.tonnage = tonnage;
+      cmd.prixVenteTonne = pu;
+      cmd.valeurCommande = tonnage * pu;
+      cmd.ancienneDette = ancienne;
+      cmd.totalVente = cmd.valeurCommande + ancienne;
+      cmd.maj = Date.now();
+      sauverDB();
+      closeModal('modal-modifier-commande');
+      alert("✅ Commande de " + cmd.client + " modifiée avec succès ! Nouveau total : " + fmtCFA(cmd.totalVente));
+    }
+
+    function supprimerCommandeClient(cmdId) {
+      const cmd = (DB.commandesClients || []).find(c => String(c.id) === String(cmdId));
+      if (!cmd) return;
+      if (!confirm("🗑️ Supprimer définitivement la commande de " + cmd.client + " (" + cmd.tonnage + " T — " + fmtCFA(cmd.totalVente) + ") ?")) return;
+      const s = ensureSuppressions();
+      if (!s.commandes.includes(String(cmd.id))) s.commandes.push(String(cmd.id));
+      DB.commandesClients = DB.commandesClients.filter(c => String(c.id) !== String(cmd.id));
+      sauverDB();
+      alert("✅ Commande supprimée définitivement.");
+    }
+
+    function modifierPaiementClient(cmdId, payId) {
+      const cmd = (DB.commandesClients || []).find(c => String(c.id) === String(cmdId));
+      if (!cmd || !Array.isArray(cmd.paiements)) return;
+      const pay = cmd.paiements.find(p => String(p.id) === String(payId));
+      if (!pay) return;
+      const saisie = prompt("Modifier le montant de ce versement (" + cmd.client + " — " + pay.date + ") en FCFA :", pay.montant);
+      if (saisie === null) return;
+      const montant = Number(String(saisie).replace(/\D/g, ''));
+      if (!montant || montant <= 0) { alert("Montant invalide."); return; }
+      pay.montant = montant;
+      pay.maj = Date.now();
+      cmd.maj = Date.now();
+      sauverDB();
+      voirHistoriqueClient(cmd.id);
+    }
+
+    function supprimerPaiementClient(cmdId, payId) {
+      const cmd = (DB.commandesClients || []).find(c => String(c.id) === String(cmdId));
+      if (!cmd || !Array.isArray(cmd.paiements)) return;
+      const pay = cmd.paiements.find(p => String(p.id) === String(payId));
+      if (!pay) return;
+      if (!confirm("🗑️ Supprimer ce versement de " + fmtCFA(pay.montant) + " (" + pay.date + ") pour " + cmd.client + " ?")) return;
+      const s = ensureSuppressions();
+      if (!s.paiementsClients.includes(String(pay.id))) s.paiementsClients.push(String(pay.id));
+      cmd.paiements = cmd.paiements.filter(p => String(p.id) !== String(pay.id));
+      cmd.maj = Date.now();
+      sauverDB();
+      voirHistoriqueClient(cmd.id);
+    }
+
+    function modifierMouvementStock(mvtId) {
+      const mvts = (DB.stockUsine && DB.stockUsine.mouvements) || [];
+      const m = mvts.find(x => String(x.id) === String(mvtId));
+      if (!m) return;
+      const nvT = prompt("Modifier le tonnage (" + m.type + " — " + m.reference + ") en Tonnes :", m.tonnage);
+      if (nvT === null) return;
+      const tonnage = Number(nvT);
+      if (!tonnage || tonnage <= 0) { alert("Tonnage invalide."); return; }
+      const nvMotif = prompt("Modifier le motif / destination :", m.motif || '');
+      if (nvMotif === null) return;
+      m.tonnage = tonnage;
+      m.sacs = tonnage * 20;
+      m.motif = nvMotif.trim() || m.motif;
+      m.maj = Date.now();
+      const calc = calculerStockDepuisMouvements(mvts);
+      DB.stockUsine.disponible = calc.disponible;
+      DB.stockUsine.mouvements = calc.mouvements;
+      sauverDB();
+      alert("✅ Mouvement modifié ! Nouveau stock usine recalculé : " + calc.disponible + " Tonnes.");
+    }
+
+    function supprimerMouvementStock(mvtId) {
+      const mvts = (DB.stockUsine && DB.stockUsine.mouvements) || [];
+      const m = mvts.find(x => String(x.id) === String(mvtId));
+      if (!m) return;
+      if (!confirm("🗑️ Supprimer le mouvement " + m.type + " de " + m.tonnage + " T (" + m.reference + " — " + m.date + ") ?\nLe stock usine sera automatiquement recalculé.")) return;
+      const s = ensureSuppressions();
+      if (!s.mouvementsStock.includes(String(m.id))) s.mouvementsStock.push(String(m.id));
+      const restants = mvts.filter(x => String(x.id) !== String(m.id));
+      const calc = calculerStockDepuisMouvements(restants);
+      DB.stockUsine.disponible = calc.disponible;
+      DB.stockUsine.mouvements = calc.mouvements;
+      sauverDB();
+      alert("✅ Mouvement supprimé ! Nouveau stock usine : " + calc.disponible + " Tonnes.");
+    }
+
+    function modifierRecuCODIMAC(recuId) {
+      const r = (DB.recusCODIMAC || []).find(x => String(x.id) === String(recuId));
+      if (!r) return;
+      const nvM = prompt("Modifier le montant du Reçu CODIMAC " + r.numero + " (" + r.date + ") en FCFA :", r.montant);
+      if (nvM === null) return;
+      const montant = Number(String(nvM).replace(/\D/g, ''));
+      if (!montant || montant <= 0) { alert("Montant invalide."); return; }
+      r.montant = montant;
+      r.tonnes = Math.round((montant / 71000) * 10) / 10;
+      r.maj = Date.now();
+      recalculerDetteCODIMACDepuisRecus();
+      sauverDB();
+      alert("✅ Reçu CODIMAC mis à jour ! Nouveau Reste à Payer CODIMAC : " + fmtCFA(DB.detteActive.rapMontant));
+    }
+
+    function supprimerRecuCODIMAC(recuId) {
+      const r = (DB.recusCODIMAC || []).find(x => String(x.id) === String(recuId));
+      if (!r) return;
+      if (!confirm("🗑️ Supprimer le reçu CODIMAC N° " + r.numero + " (" + fmtCFA(r.montant) + " du " + r.date + ") ?\nVotre reste à payer CODIMAC sera recalculé automatiquement.")) return;
+      const s = ensureSuppressions();
+      if (!s.recusCODIMAC.includes(String(r.id))) s.recusCODIMAC.push(String(r.id));
+      DB.recusCODIMAC = (DB.recusCODIMAC || []).filter(x => String(x.id) !== String(r.id));
+      recalculerDetteCODIMACDepuisRecus();
+      sauverDB();
+      alert("✅ Reçu supprimé ! Nouveau Reste à Payer CODIMAC : " + fmtCFA(DB.detteActive.rapMontant));
+    }
+
+    function recalculerDetteCODIMACDepuisRecus() {
+      if (!DB.detteActive) return;
+      const sommeActifs = (DB.recusCODIMAC || []).filter(r => Number(r.id) > 1e12).reduce((a, r) => a + (Number(r.montant) || 0), 0);
+      const total = Number(DB.detteActive.montantTotal) || ((Number(DB.detteActive.detteAnterieure) || 12263000) + (Number(DB.detteActive.nouvelleCommandeMontant) || 7100000));
+      DB.detteActive.montantPaye = sommeActifs;
+      DB.detteActive.tonnesPayees = Math.round((sommeActifs / 71000) * 10) / 10;
+      DB.detteActive.rapMontant = Math.max(0, total - sommeActifs);
+      DB.detteActive.rapTonnes = Math.max(0, Math.round((DB.detteActive.rapMontant / 71000) * 10) / 10);
+    }
+
+    // ==================== EXPORT EXCEL (.CSV) & SAUVEGARDE DE SÉCURITÉ (.JSON) ====================
+    function telechargerFichierTexte(nomFichier, contenu, mimeType) {
+      const blob = new Blob([contenu], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomFichier;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 300);
+    }
+
+    function csvCell(v) {
+      return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+    }
+
+    function exporterExcelClients() {
+      const lignes = [
+        ['Date', 'Client', 'Téléphone', 'Destination', 'Tonnage (T)', 'Prix/T (FCFA)', 'Total Facturé (FCFA)', 'Déjà Payé (FCFA)', 'Reste Dû (FCFA)', 'Statut Livraison'].map(csvCell).join(';')
+      ];
+      (DB.commandesClients || []).forEach(c => {
+        const paye = getTotalPayeClient(c);
+        const rap = getRapClient(c);
+        lignes.push([
+          c.date, c.client, c.telephone || '', c.destination || '',
+          c.tonnage, c.prixVenteTonne || 75000, c.totalVente || 0, paye, rap, c.statutLivraison || ''
+        ].map(csvCell).join(';'));
+      });
+      const stamp = new Date().toISOString().slice(0, 10);
+      telechargerFichierTexte('CIM-PRO_Clients_' + stamp + '.csv', '\uFEFF' + lignes.join('\r\n'), 'text/csv;charset=utf-8;');
+    }
+
+    function exporterExcelStockCodimac() {
+      const lignes = [
+        ['=== MOUVEMENTS STOCK USINE (Solde actuel : ' + ((DB.stockUsine && DB.stockUsine.disponible) || 0) + ' T) ==='],
+        ['Date', 'Type', 'Tonnage (T)', 'Sacs', 'Référence', 'Motif', 'Stock Après (T)'].map(csvCell).join(';')
+      ];
+      ((DB.stockUsine && DB.stockUsine.mouvements) || []).forEach(m => {
+        lignes.push([m.date, m.type, m.tonnage, m.sacs || m.tonnage * 20, m.reference, m.motif, m.stockApres].map(csvCell).join(';'));
+      });
+      lignes.push('');
+      lignes.push('=== REÇUS CODIMAC (Reste dû : ' + ((DB.detteActive && DB.detteActive.rapMontant) || 0) + ' FCFA) ===');
+      lignes.push(['Date', 'N° Reçu', 'Commande', 'Mode', 'Tonnes', 'Montant (FCFA)'].map(csvCell).join(';'));
+      (DB.recusCODIMAC || []).forEach(r => {
+        lignes.push([r.date, r.numero, r.commandes, r.mode, r.tonnes, r.montant].map(csvCell).join(';'));
+      });
+      const stamp = new Date().toISOString().slice(0, 10);
+      telechargerFichierTexte('CIM-PRO_Stock_CODIMAC_' + stamp + '.csv', '\uFEFF' + lignes.join('\r\n'), 'text/csv;charset=utf-8;');
+    }
+
+    function telechargerSauvegardeDB() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      telechargerFichierTexte('CIM-PRO_Sauvegarde_' + stamp + '.json', JSON.stringify(DB, null, 2), 'application/json;charset=utf-8;');
     }
 
     // ==================== GESTION DU DÉVERROUILLAGE SÉCURISÉ (PIN LOCK + CLAVIER COMPLET) ====================

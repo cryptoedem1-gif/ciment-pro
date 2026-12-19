@@ -139,16 +139,34 @@ function fusionnerBases(dbA, dbB) {
   const fusion = Object.assign({}, dbA, dbB);
   if ((Number(dbA.codePINDate) || 0) > (Number(dbB.codePINDate) || 0)) { fusion.codePIN = dbA.codePIN; fusion.codePINDate = dbA.codePINDate; }
 
-  // 1. Commandes clients
+  // 0. Registre des suppressions (tombstones) — empêche la résurrection d'un élément supprimé
+  const sA = dbA.suppressions || {};
+  const sB = dbB.suppressions || {};
+  const unionIds = (a, b) => Array.from(new Set([].concat(a || [], b || []).map(String)));
+  const suppr = {
+    commandes: unionIds(sA.commandes, sB.commandes),
+    mouvementsStock: unionIds(sA.mouvementsStock, sB.mouvementsStock),
+    recusCODIMAC: unionIds(sA.recusCODIMAC, sB.recusCODIMAC),
+    paiementsClients: unionIds(sA.paiementsClients, sB.paiementsClients)
+  };
+  const setSupCmd = new Set(suppr.commandes);
+  const setSupMvt = new Set(suppr.mouvementsStock);
+  const setSupRecu = new Set(suppr.recusCODIMAC);
+  const setSupPay = new Set(suppr.paiementsClients);
+  fusion.suppressions = suppr;
+
+  // 1. Commandes clients (respecte suppressions et horodatages maj des modifications)
   const cmdsA = Array.isArray(dbA.commandesClients) ? dbA.commandesClients : [];
   const cmdsB = Array.isArray(dbB.commandesClients) ? dbB.commandesClients : [];
   const mapCmds = new Map();
 
   cmdsA.forEach(c => {
+    if (!c || setSupCmd.has(String(c.id))) return;
     mapCmds.set(String(c.id || c.client), Object.assign({}, c));
   });
 
   cmdsB.forEach(cB => {
+    if (!cB || setSupCmd.has(String(cB.id))) return;
     const cle = String(cB.id || cB.client);
     if (!mapCmds.has(cle)) {
       mapCmds.set(cle, Object.assign({}, cB));
@@ -157,26 +175,40 @@ function fusionnerBases(dbA, dbB) {
       const paiementsA = Array.isArray(cA.paiements) ? cA.paiements : [];
       const paiementsB = Array.isArray(cB.paiements) ? cB.paiements : [];
       const mapP = new Map();
-      paiementsA.forEach(p => mapP.set(String(p.id || p.date + p.montant), p));
-      paiementsB.forEach(p => mapP.set(String(p.id || p.date + p.montant), p));
+      paiementsA.forEach(p => { if (p && !setSupPay.has(String(p.id))) mapP.set(String(p.id || p.date + p.montant), p); });
+      paiementsB.forEach(p => {
+        if (!p || setSupPay.has(String(p.id))) return;
+        const k = String(p.id || p.date + p.montant);
+        const prev = mapP.get(k);
+        if (!prev || (Number(p.maj) || 0) >= (Number(prev.maj) || 0)) mapP.set(k, p);
+      });
 
+      const aPlusRecent = (Number(cA.maj) || 0) > (Number(cB.maj) || 0);
+      const base = aPlusRecent ? Object.assign({}, cB, cA) : Object.assign({}, cA, cB);
       const statutLivraison = (cA.statutLivraison === 'LIVRE' || cB.statutLivraison === 'LIVRE')
         ? 'LIVRE'
-        : (cB.statutLivraison || cA.statutLivraison);
+        : base.statutLivraison;
 
-      mapCmds.set(cle, Object.assign({}, cA, cB, {
-        paiements: Array.from(mapP.values()).filter(p => (Number(p.montant) || 0) > 0 && !(String(cB.id || cA.id) === '103' && (String(p.id) === '1' || (p.ref && p.ref.includes('20 Tonnes réglées'))))),
+      mapCmds.set(cle, Object.assign({}, base, {
+        paiements: Array.from(mapP.values()).filter(p => (Number(p.montant) || 0) > 0 && !setSupPay.has(String(p.id)) && !(String(cB.id || cA.id) === '103' && (String(p.id) === '1' || (p.ref && p.ref.includes('20 Tonnes réglées'))))),
         statutLivraison: statutLivraison,
-        livraisons: cB.livraisons || cA.livraisons,
-        telephone: cB.telephone || cA.telephone,
-        chauffeurAssigne: cB.chauffeurAssigne || cA.chauffeurAssigne
+        livraisons: base.livraisons || cA.livraisons || cB.livraisons,
+        telephone: base.telephone || cA.telephone || cB.telephone,
+        chauffeurAssigne: base.chauffeurAssigne || cA.chauffeurAssigne || cB.chauffeurAssigne
       }));
     }
   });
 
-  fusion.commandesClients = dedoublonnerCommandes(Array.from(mapCmds.values()));
+  // Nettoyage final des paiements supprimés sur toutes les commandes
+  const cmdsPropres = Array.from(mapCmds.values()).map(c => {
+    if (Array.isArray(c.paiements)) {
+      c.paiements = c.paiements.filter(p => p && (Number(p.montant) || 0) > 0 && !setSupPay.has(String(p.id)));
+    }
+    return c;
+  });
+  fusion.commandesClients = dedoublonnerCommandes(cmdsPropres);
 
-  // 2. Dette CODIMAC (Dynamique : conserve toujours le cycle le plus récent / engagement total le plus élevé)
+  // 2. Dette CODIMAC (Dynamique)
   const detteA = dbA.detteActive || {};
   const detteB = dbB.detteActive || {};
   const totalA = Number(detteA.montantTotal) || ((Number(detteA.detteAnterieure) || 0) + (Number(detteA.nouvelleCommandeMontant) || 0)) || 12263000;
@@ -191,7 +223,6 @@ function fusionnerBases(dbA, dbB) {
   let detteTotale = detteAnt + detteNouv;
   let tonnageTotal = detteAntTonnes + detteNouvTonnes;
 
-  // Garantie minimale : inclut le cycle CODIMAC1006 (19 363 000 FCFA / 273 T)
   if (detteTotale < 19363000) {
     detteAnt = 12263000;
     detteAntTonnes = 173;
@@ -217,14 +248,24 @@ function fusionnerBases(dbA, dbB) {
     rapTonnes: Math.max(0, Math.round((rapMontant / 71000) * 10) / 10)
   });
 
-  // 3. Stock Usine (Calcul exact basé sur l'historique réel des mouvements — fin du bug Math.min)
+  // 3. Stock Usine (Calcul exact depuis les mouvements, avec respect des suppressions et modifications)
   const stockA = dbA.stockUsine || {};
   const stockB = dbB.stockUsine || {};
   const mvtsA = Array.isArray(stockA.mouvements) ? stockA.mouvements : [];
   const mvtsB = Array.isArray(stockB.mouvements) ? stockB.mouvements : [];
   const mapM = new Map();
-  mvtsA.forEach(m => mapM.set(String(m.id || m.reference), Object.assign({}, m)));
-  mvtsB.forEach(m => mapM.set(String(m.id || m.reference), Object.assign({}, m)));
+  mvtsA.forEach(m => {
+    if (!m || setSupMvt.has(String(m.id))) return;
+    mapM.set(String(m.id || m.reference), Object.assign({}, m));
+  });
+  mvtsB.forEach(m => {
+    if (!m || setSupMvt.has(String(m.id))) return;
+    const k = String(m.id || m.reference);
+    const prev = mapM.get(k);
+    if (!prev || (Number(m.maj) || 0) >= (Number(prev.maj) || 0)) {
+      mapM.set(k, Object.assign({}, m));
+    }
+  });
 
   const mvtsFusionnes = Array.from(mapM.values());
   let dispo = 0;
@@ -253,35 +294,32 @@ function fusionnerBases(dbA, dbB) {
   // 5. Table CHAUFFEURS (clé unique = téléphone) avec suppressions/purges propagées
   (function () {
     const resetMax = Math.max(Number(dbA.chauffeursReset) || 0, Number(dbB.chauffeursReset) || 0);
-    const suppr = Object.assign({}, dbA.chauffeursSupprimes || {});
+    const supprCh = Object.assign({}, dbA.chauffeursSupprimes || {});
     Object.keys(dbB.chauffeursSupprimes || {}).forEach(k => {
-      suppr[k] = Math.max(Number(suppr[k]) || 0, Number(dbB.chauffeursSupprimes[k]) || 0);
+      supprCh[k] = Math.max(Number(supprCh[k]) || 0, Number(dbB.chauffeursSupprimes[k]) || 0);
     });
     const mapChf = new Map();
     [].concat(dbA.chauffeurs || [], dbB.chauffeurs || []).forEach(c => {
       if (!c || !c.telephone) return;
       const ts = Number(c.maj) || Number(c.date_creation) || 0;
       if (ts <= resetMax) return;
-      if (ts <= (Number(suppr[c.telephone]) || 0)) return;
+      if (ts <= (Number(supprCh[c.telephone]) || 0)) return;
       const prev = mapChf.get(c.telephone);
       if (!prev || ts >= (Number(prev.maj) || Number(prev.date_creation) || 0)) mapChf.set(c.telephone, c);
     });
     fusion.chauffeurs = Array.from(mapChf.values());
     fusion.chauffeursReset = resetMax;
-    fusion.chauffeursSupprimes = suppr;
+    fusion.chauffeursSupprimes = supprCh;
   })();
 
-  // 6. Reçus CODIMAC & historique des commandes fournisseur : fusion sans perte
+  // 6. Reçus CODIMAC & historique des commandes fournisseur (respecte suppressions & modifications)
   (function () {
-    const cle = r => {
-      const n = String(r.numero || '').replace(/\D/g, '').replace(/^0+/, '');
-      return (n ? n : 'id' + r.id) + '|' + (Number(r.montant) || 0);
-    };
     const mapR = new Map();
     [].concat(dbA.recusCODIMAC || [], dbB.recusCODIMAC || []).forEach(r => {
-      if (!r) return;
-      const k = cle(r);
-      if (!mapR.has(k)) mapR.set(k, r);
+      if (!r || setSupRecu.has(String(r.id))) return;
+      const k = String(r.id);
+      const prev = mapR.get(k);
+      if (!prev || (Number(r.maj) || 0) >= (Number(prev.maj) || 0)) mapR.set(k, r);
     });
     fusion.recusCODIMAC = Array.from(mapR.values()).sort((x, y) => (Number(y.id) || 0) - (Number(x.id) || 0));
 
@@ -297,18 +335,19 @@ function fusionnerBases(dbA, dbB) {
       return (ix < 0 ? 999 : ix) - (iy < 0 ? 999 : iy);
     });
 
-    // Paiements enregistrés dans l'application (ids horodatés) => jamais moins que leur somme
+    // Somme exacte des reçus CODIMAC actifs (ids horodatés > 1e12)
     const sommeNouveaux = fusion.recusCODIMAC.filter(r => Number(r.id) > 1e12).reduce((a, r) => a + (Number(r.montant) || 0), 0);
     if (fusion.detteActive) {
-      const paye = Math.max(Number(fusion.detteActive.montantPaye) || 0, sommeNouveaux);
-      fusion.detteActive.montantPaye = paye;
-      fusion.detteActive.tonnesPayees = Math.round((paye / 71000) * 10) / 10;
-      fusion.detteActive.rapMontant = Math.max(0, (Number(fusion.detteActive.montantTotal) || 19363000) - paye);
+      // Si un reçu a été supprimé ou modifié, la somme exacte des reçus actifs fait foi !
+      const payeRecalc = (setSupRecu.size > 0 || fusion.recusCODIMAC.some(r => r.maj))
+        ? sommeNouveaux
+        : Math.max(Number(fusion.detteActive.montantPaye) || 0, sommeNouveaux);
+      fusion.detteActive.montantPaye = payeRecalc;
+      fusion.detteActive.tonnesPayees = Math.round((payeRecalc / 71000) * 10) / 10;
+      fusion.detteActive.rapMontant = Math.max(0, (Number(fusion.detteActive.montantTotal) || 19363000) - payeRecalc);
       fusion.detteActive.rapTonnes = Math.max(0, Math.round((fusion.detteActive.rapMontant / 71000) * 10) / 10);
     }
   })();
-
-
 
   fusion.lastUpdated = Date.now();
   return fusion;
