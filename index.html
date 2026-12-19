@@ -14,6 +14,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CIM-PRO">
 
+    <!-- Police Moderne & Douce Google Fonts (Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -21,6 +26,9 @@
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
           colors: {
             brand: {
               50: '#f0f7ff',
@@ -32,7 +40,7 @@
               900: '#082f49',
             },
             ciment: {
-              100: '#f3f4f6',
+              100: '#f1f5f9',
               500: '#64748b',
               800: '#1e293b',
             }
@@ -49,6 +57,124 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <style>
+    /* ==================== DESIGN SOFT & MODERNE (EXPERT UI/UX) ==================== */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #f8fafc;
+      color: #1e293b;
+      letter-spacing: -0.012em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(2, 132, 199, 0.035) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.035) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.025) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Transitions fluides et micro-interactions douces */
+    button, a, input, select, textarea {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    button:active {
+      transform: scale(0.975);
+    }
+
+    /* Adoucissement des bordures & ombres */
+    .border-slate-200 {
+      border-color: rgba(226, 232, 240, 0.85) !important;
+    }
+    .rounded-xl {
+      border-radius: 1.125rem !important;
+    }
+    .rounded-2xl {
+      border-radius: 1.375rem !important;
+    }
+    .shadow-sm {
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03) !important;
+    }
+    .shadow-md {
+      box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03) !important;
+    }
+    .shadow-lg {
+      box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.03) !important;
+    }
+    .shadow-xl {
+      box-shadow: 0 20px 35px -6px rgba(15, 23, 42, 0.10), 0 8px 16px -6px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    /* Adoucissement des bordures accentuées */
+    .border-2.border-red-500 {
+      border-width: 1px !important;
+      border-color: rgba(239, 68, 68, 0.35) !important;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.12), 0 8px 24px -4px rgba(239, 68, 68, 0.08) !important;
+    }
+    .border-2.border-emerald-500 {
+      border-width: 1px !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.12), 0 8px 24px -4px rgba(16, 185, 129, 0.08) !important;
+    }
+    .border-2.border-amber-500 {
+      border-width: 1px !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.12), 0 8px 24px -4px rgba(245, 158, 11, 0.08) !important;
+    }
+    .border-2.border-indigo-500\/50 {
+      border-width: 1px !important;
+      border-color: rgba(99, 102, 241, 0.4) !important;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.15), 0 8px 24px -4px rgba(99, 102, 241, 0.1) !important;
+    }
+
+    /* Champs de saisie doux (Soft Inputs) */
+    input, select, textarea {
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14) !important;
+    }
+
+    /* Tableaux doux */
+    table th {
+      letter-spacing: 0.04em !important;
+      font-weight: 600 !important;
+    }
+    table tbody tr {
+      transition: background-color 0.15s ease;
+    }
+    table tbody tr:hover {
+      background-color: rgba(248, 250, 252, 0.95) !important;
+    }
+
+    /* Fond flou pour fenêtres modales */
+    .fixed.inset-0.bg-slate-900\/60,
+    .fixed.inset-0.bg-slate-900\/70 {
+      background-color: rgba(15, 23, 42, 0.45) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+    }
+
+    /* Barre de défilement discrète */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
     @media print {
       body * { visibility: hidden; }
       #printable-report, #printable-report * { visibility: visible; }
@@ -80,10 +206,10 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-[#f8fafc] text-slate-800 antialiased min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
 
   <!-- ==================== ÉCRAN DE DÉVERROUILLAGE SÉCURISÉ (PIN LOCK) ==================== -->
-  <div id="ecran-verrouillage" class="fixed inset-0 z-[99999] bg-slate-950 flex flex-col items-center justify-center p-4 select-none">
+  <div id="ecran-verrouillage" class="fixed inset-0 z-[99999] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col items-center justify-center p-4 select-none backdrop-blur-md">
     <div class="max-w-xs w-full text-center space-y-6">
       
       <!-- Logo & Titre Entreprise -->
@@ -113,20 +239,20 @@
 
       <!-- Pavé Numérique Pro -->
       <div class="grid grid-cols-3 gap-2.5 w-64 mx-auto">
-        <button type="button" onclick="taperChiffrePIN('1')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">1</button>
-        <button type="button" onclick="taperChiffrePIN('2')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">2</button>
-        <button type="button" onclick="taperChiffrePIN('3')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">3</button>
+        <button type="button" onclick="taperChiffrePIN('1')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">1</button>
+        <button type="button" onclick="taperChiffrePIN('2')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">2</button>
+        <button type="button" onclick="taperChiffrePIN('3')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">3</button>
         
-        <button type="button" onclick="taperChiffrePIN('4')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">4</button>
-        <button type="button" onclick="taperChiffrePIN('5')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">5</button>
-        <button type="button" onclick="taperChiffrePIN('6')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">6</button>
+        <button type="button" onclick="taperChiffrePIN('4')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">4</button>
+        <button type="button" onclick="taperChiffrePIN('5')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">5</button>
+        <button type="button" onclick="taperChiffrePIN('6')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">6</button>
         
-        <button type="button" onclick="taperChiffrePIN('7')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">7</button>
-        <button type="button" onclick="taperChiffrePIN('8')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">8</button>
-        <button type="button" onclick="taperChiffrePIN('9')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">9</button>
+        <button type="button" onclick="taperChiffrePIN('7')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">7</button>
+        <button type="button" onclick="taperChiffrePIN('8')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">8</button>
+        <button type="button" onclick="taperChiffrePIN('9')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">9</button>
         
         <button type="button" onclick="effacerToutPIN()" class="h-13 rounded-2xl bg-slate-900/50 hover:bg-slate-800 text-slate-400 font-bold text-sm border border-slate-800/80 shadow transition flex items-center justify-center">C</button>
-        <button type="button" onclick="taperChiffrePIN('0')" class="h-13 rounded-2xl bg-slate-900/90 hover:bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800 shadow transition flex items-center justify-center">0</button>
+        <button type="button" onclick="taperChiffrePIN('0')" class="h-13 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 active:scale-95 active:bg-amber-500 active:text-slate-950 text-white font-bold text-xl border border-slate-800/70 shadow-xs transition-all duration-150 flex items-center justify-center">0</button>
         <button type="button" onclick="supprimerDernierPIN()" class="h-13 rounded-2xl bg-slate-900/50 hover:bg-slate-800 text-slate-400 font-bold text-base border border-slate-800/80 shadow transition flex items-center justify-center">
           <i class="fa-solid fa-delete-left"></i>
         </button>
@@ -143,7 +269,7 @@
   </div>
 
   <!-- ==================== HEADER PRINCIPAL ==================== -->
-  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+  <header class="bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800/80 shadow-xs sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center h-16">
         <!-- Logo & Titre -->
@@ -210,34 +336,34 @@
 
       <!-- Navigation Onglets Étendue -->
       <nav class="flex space-x-1 sm:space-x-2 overflow-x-auto py-2 border-t border-slate-800 text-xs sm:text-sm scrollbar-none">
-        <button onclick="switchTab('tab-dashboard')" id="nav-tab-dashboard" class="tab-btn px-3 py-1.5 rounded-md font-medium text-white bg-slate-800 flex items-center space-x-2 whitespace-nowrap">
+        <button onclick="switchTab('tab-dashboard')" id="nav-tab-dashboard" class="tab-btn px-3.5 py-2 rounded-xl font-medium text-white bg-slate-800/90 flex items-center space-x-2 whitespace-nowrap shadow-xs transition-all duration-150">
           <i class="fa-solid fa-gauge-high"></i>
           <span>Tableau de Bord</span>
         </button>
-        <button onclick="switchTab('tab-stock')" id="nav-tab-stock" class="tab-btn px-3 py-1.5 rounded-md font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center space-x-2 whitespace-nowrap">
+        <button onclick="switchTab('tab-stock')" id="nav-tab-stock" class="tab-btn px-3.5 py-2 rounded-xl font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center space-x-2 whitespace-nowrap transition-all duration-150">
           <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
           <span>Stock Usine</span>
           <span id="badge-stock-tab" class="ml-1 bg-amber-500 text-slate-950 font-black text-[10px] px-1.5 py-0.2 rounded-full">30 T</span>
         </button>
-        <button onclick="switchTab('tab-paiements')" id="nav-tab-paiements" class="tab-btn px-3 py-1.5 rounded-md font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center space-x-2 whitespace-nowrap">
+        <button onclick="switchTab('tab-paiements')" id="nav-tab-paiements" class="tab-btn px-3.5 py-2 rounded-xl font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center space-x-2 whitespace-nowrap transition-all duration-150">
           <i class="fa-solid fa-wallet text-emerald-400"></i>
           <span>Paiements Clients & Caisse</span>
           <span id="badge-paiements-tab" class="ml-1 bg-emerald-600 text-white font-bold text-[10px] px-1.5 py-0.2 rounded-full">Partiels</span>
         </button>
-        <button onclick="switchTab('tab-commandes')" id="nav-tab-commandes" class="tab-btn px-3 py-1.5 rounded-md font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center space-x-2 whitespace-nowrap">
+        <button onclick="switchTab('tab-commandes')" id="nav-tab-commandes" class="tab-btn px-3.5 py-2 rounded-xl font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center space-x-2 whitespace-nowrap transition-all duration-150">
           <i class="fa-solid fa-cart-shopping text-blue-400"></i>
           <span>Ventes & Commandes</span>
         </button>
-        <button onclick="switchTab('tab-dispatch')" id="nav-tab-dispatch" class="tab-btn px-3 py-1.5 rounded-md font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center space-x-2 whitespace-nowrap">
+        <button onclick="switchTab('tab-dispatch')" id="nav-tab-dispatch" class="tab-btn px-3.5 py-2 rounded-xl font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center space-x-2 whitespace-nowrap transition-all duration-150">
           <i class="fa-solid fa-truck-fast text-teal-400"></i>
           <span>Dispatch Camions</span>
         </button>
-        <button onclick="switchTab('tab-dette')" id="nav-tab-dette" class="tab-btn px-3 py-1.5 rounded-md font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center space-x-2 whitespace-nowrap">
+        <button onclick="switchTab('tab-dette')" id="nav-tab-dette" class="tab-btn px-3.5 py-2 rounded-xl font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center space-x-2 whitespace-nowrap transition-all duration-150">
           <i class="fa-solid fa-hand-holding-dollar text-red-400"></i>
           <span>Dette CODIMAC</span>
           <span id="badge-dette-tab" class="ml-1 bg-red-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">5.16M</span>
         </button>
-        <button onclick="switchTab('tab-rapports')" id="nav-tab-rapports" class="tab-btn px-3 py-1.5 rounded-md font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center space-x-2 whitespace-nowrap">
+        <button onclick="switchTab('tab-rapports')" id="nav-tab-rapports" class="tab-btn px-3.5 py-2 rounded-xl font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center space-x-2 whitespace-nowrap transition-all duration-150">
           <i class="fa-solid fa-file-invoice text-indigo-400"></i>
           <span>Rapports & Documents</span>
         </button>
@@ -246,7 +372,7 @@
   </header>
 
   <!-- ==================== BANNIÈRE PRO STATUS BAR ==================== -->
-  <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-red-950 text-white py-2.5 px-4 shadow no-print border-b border-slate-700">
+  <div class="bg-slate-900/90 backdrop-blur-xs text-white py-2 px-4 shadow-xs no-print border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
       <!-- Indicateur Dette CODIMAC -->
       <div class="flex items-center space-x-2">
@@ -1613,8 +1739,9 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Commande Fournisseur Concernée</label>
           <select id="recu-commande-ref" class="w-full text-xs px-3 py-2 bg-white text-slate-800 border border-slate-300 rounded-lg font-bold">
-            <option value="CD N° 21/1-C-SAR/COD">CD N° 21/1-C-SAR/COD (31/08/2026 - Dette RAP : 5 163 000 FCFA)</option>
+            <option value="CODIMAC1006">CODIMAC1006 (25/11/2026 - Nouvelle Commande 100 Tonnes)</option>
             <option value="CD N °01/173-C-GGF/COD">CD N °01/173-C-GGF/COD (30/09/2026 - GGF SERVICES 100 Tonnes)</option>
+            <option value="CD N° 21/1-C-SAR/COD">CD N° 21/1-C-SAR/COD (31/08/2026 - 100 Tonnes)</option>
           </select>
         </div>
       </div>
@@ -1918,6 +2045,14 @@
           </select>
           <input type="text" id="mvt-motif-custom" placeholder="✍️ Saisir votre motif personnalisé..." class="hidden w-full text-xs px-3 py-2 border border-amber-400 rounded-lg mt-1.5 bg-amber-50 text-slate-800 font-semibold focus:ring-1 focus:ring-amber-500">
         </div>
+
+        <div id="mvt-codimac-dette-box" class="bg-red-50/80 border border-red-200 rounded-lg p-2.5 flex items-start space-x-2">
+          <input type="checkbox" id="mvt-ouvrir-dette-codimac" checked class="mt-0.5 rounded border-red-300 text-red-600 focus:ring-red-500 cursor-pointer">
+          <label for="mvt-ouvrir-dette-codimac" class="text-[11px] text-red-900 leading-tight cursor-pointer">
+            <span class="font-bold block">Ajouter automatiquement à la dette CODIMAC</span>
+            <span class="text-red-700/80">Enregistre (Tonnage × 71 000 FCFA) comme nouvel engagement fournisseur</span>
+          </label>
+        </div>
       </div>
 
       <div class="pt-3 border-t border-slate-100 flex space-x-2">
@@ -1968,6 +2103,50 @@
         </button>
         <button onclick="sauvegarderNouveauTelephone()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 rounded-lg shadow">
           Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : APERÇU ET ENVOI WHATSAPP CLIENT (INFAILLIBLE & ANTI-BLOCAGE) -->
+  <div id="modal-whatsapp-client" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-[80] hidden no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+            <i class="fa-brands fa-whatsapp"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base" id="wa-modal-titre">Situation Client WhatsApp</h3>
+            <p class="text-xs text-slate-500" id="wa-modal-destinataire">Destinataire : +228 ...</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-whatsapp-client')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2 flex-1 overflow-hidden flex flex-col">
+        <label class="block text-xs font-semibold text-slate-700">Aperçu du message officiel :</label>
+        <pre id="wa-modal-message" class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 whitespace-pre-wrap font-sans text-slate-800 overflow-y-auto select-all"></pre>
+      </div>
+
+      <div id="wa-modal-copy-alert" class="hidden text-xs text-center font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1.5">
+        ✅ Message copié dans le presse-papier ! Vous pouvez le coller dans WhatsApp.
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+        <a id="wa-modal-btn-open" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-xs text-center flex items-center justify-center space-x-1 transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span>Ouvrir WhatsApp</span>
+        </a>
+        <a id="wa-modal-btn-web" href="#" target="_blank" rel="noopener noreferrer" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-xs text-center flex items-center justify-center space-x-1 transition">
+          <i class="fa-solid fa-globe text-sm"></i>
+          <span>WhatsApp Web</span>
+        </a>
+        <button type="button" onclick="copierMessageWhatsAppModal()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center space-x-1 transition">
+          <i class="fa-solid fa-copy text-sm"></i>
+          <span>Copier Texte</span>
         </button>
       </div>
     </div>
@@ -2248,9 +2427,9 @@
     };
 
     // Migration de version de la DB
-    const DB_VERSION = 12;
+    const DB_VERSION = 13;
     let DB = JSON.parse(localStorage.getItem('ciment_pro_db')) || DONNEES_DEFAUT;
-    if (!DB.version || DB.version < DB_VERSION || !DB.detteActive || DB.detteActive.montantTotal < 12000000 || !DB.detteActive.detteAnterieure) {
+    if (!DB.version || DB.version < DB_VERSION || !DB.detteActive || DB.detteActive.montantTotal < 19363000 || !DB.detteActive.detteAnterieure) {
       const savedPhones = {};
       if (DB && DB.commandesClients) {
         DB.commandesClients.forEach(c => {
@@ -2258,11 +2437,23 @@
         });
       }
       const savedPaye = (DB && DB.detteActive && DB.detteActive.montantPaye) ? Number(DB.detteActive.montantPaye) : 0;
-      
-      DB.detteActive = Object.assign({}, DONNEES_DEFAUT.detteActive);
-      DB.detteActive.montantPaye = savedPaye;
-      DB.detteActive.rapMontant = Math.max(0, 12263000 - savedPaye);
-      DB.detteActive.rapTonnes = Math.max(0, Math.round((DB.detteActive.rapMontant / 71000) * 10) / 10);
+      const curTotal = (DB && DB.detteActive && Number(DB.detteActive.montantTotal)) ? Number(DB.detteActive.montantTotal) : 0;
+      if (!DB.detteActive || curTotal < 19363000) {
+        DB.detteActive = Object.assign({}, DONNEES_DEFAUT.detteActive, DB.detteActive || {}, {
+          detteAnterieure: 12263000,
+          detteAnterieureRef: "Ancien cycle cumulé CD 21/1 + CD 01/173 (173 T)",
+          detteAnterieureTonnes: 173,
+          nouvelleCommandeMontant: 7100000,
+          nouvelleCommandeRef: "CODIMAC1006 (25/11/2026 - 100 T)",
+          nouvelleCommandeTonnes: 100,
+          tonnageTotal: 273,
+          montantTotal: 19363000,
+          montantPaye: savedPaye,
+          tonnesPayees: Math.round((savedPaye / 71000) * 10) / 10,
+          rapMontant: Math.max(0, 19363000 - savedPaye),
+          rapTonnes: Math.max(0, Math.round((Math.max(0, 19363000 - savedPaye) / 71000) * 10) / 10)
+        });
+      }
       DB.version = DB_VERSION;
       
       if (DB.commandesClients) {
@@ -2366,6 +2557,26 @@ function dedoublonnerCommandes(liste) {
   return res;
 }
 
+    // ==================== CALCUL EXACT DU STOCK USINE DEPUIS LES MOUVEMENTS ====================
+    function calculerStockDepuisMouvements(mouvements) {
+      if (!Array.isArray(mouvements) || mouvements.length === 0) return { disponible: 0, mouvements: [] };
+      const tries = [...mouvements].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+      let solde = 0;
+      tries.forEach(m => {
+        if (String(m.id) === '2' || m.reference === 'LIVR-CUMUL-01') {
+          m.stockApres = 40;
+          return;
+        }
+        const qte = Number(m.tonnage) || 0;
+        if (m.type === 'ENTREE') solde += qte;
+        else if (m.type === 'SORTIE') solde = Math.max(0, solde - qte);
+        solde = Math.round(solde * 100) / 100;
+        m.stockApres = solde;
+      });
+      const affichage = [...tries].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+      return { disponible: solde, mouvements: affichage };
+    }
+
     // Algorithme de fusion intelligente : Aucune perte de données, fusionne PC et Smartphone
     function fusionnerBases(dbA, dbB) {
       if (!dbA && !dbB) return {};
@@ -2399,7 +2610,7 @@ function dedoublonnerCommandes(liste) {
             : (cB.statutLivraison || cA.statutLivraison);
 
           mapCmds.set(cle, Object.assign({}, cA, cB, {
-            paiements: Array.from(mapP.values()),
+            paiements: Array.from(mapP.values()).filter(p => (Number(p.montant) || 0) > 0 && !(String(cB.id || cA.id) === '103' && (String(p.id) === '1' || (p.ref && p.ref.includes('20 Tonnes réglées'))))),
             statutLivraison: statutLivraison,
             telephone: cB.telephone || cA.telephone,
             chauffeurAssigne: cB.chauffeurAssigne || cA.chauffeurAssigne
@@ -2409,39 +2620,69 @@ function dedoublonnerCommandes(liste) {
 
       fusion.commandesClients = dedoublonnerCommandes(Array.from(mapCmds.values()));
 
-      // 2. Dette CODIMAC (Garantie à 12 263 000 FCFA avec versements maximisés)
+      // 2. Dette CODIMAC (Dynamique : préserve toujours le cycle le plus élevé)
       const detteA = dbA.detteActive || {};
       const detteB = dbB.detteActive || {};
+      const totalA = Number(detteA.montantTotal) || ((Number(detteA.detteAnterieure) || 0) + (Number(detteA.nouvelleCommandeMontant) || 0)) || 12263000;
+      const totalB = Number(detteB.montantTotal) || ((Number(detteB.detteAnterieure) || 0) + (Number(detteB.nouvelleCommandeMontant) || 0)) || 12263000;
+      const baseDette = (totalB >= totalA) ? detteB : detteA;
+      const autreDette = (totalB >= totalA) ? detteA : detteB;
+
+      let detteAnt = Number(baseDette.detteAnterieure) || 12263000;
+      let detteAntTonnes = Number(baseDette.detteAnterieureTonnes) || 173;
+      let detteNouv = Number(baseDette.nouvelleCommandeMontant) || 7100000;
+      let detteNouvTonnes = Number(baseDette.nouvelleCommandeTonnes) || 100;
+      let detteTotale = detteAnt + detteNouv;
+      let tonnageTotal = detteAntTonnes + detteNouvTonnes;
+
+      if (detteTotale < 19363000) {
+        detteAnt = 12263000;
+        detteAntTonnes = 173;
+        detteNouv = 7100000;
+        detteNouvTonnes = 100;
+        detteTotale = 19363000;
+        tonnageTotal = 273;
+      }
+
       const paye = Math.max(Number(detteA.montantPaye) || 0, Number(detteB.montantPaye) || 0);
-      const detteTotale = 12263000;
-      fusion.detteActive = Object.assign({}, detteA, detteB, {
-        detteAnterieure: 5163000,
-        detteAnterieureTonnes: 73,
-        nouvelleCommandeMontant: 7100000,
-        nouvelleCommandeTonnes: 100,
-        tonnageTotal: 173,
+      const rapMontant = Math.max(0, detteTotale - paye);
+      fusion.detteActive = Object.assign({}, autreDette, baseDette, {
+        detteAnterieure: detteAnt,
+        detteAnterieureTonnes: detteAntTonnes,
+        nouvelleCommandeMontant: detteNouv,
+        nouvelleCommandeTonnes: detteNouvTonnes,
+        nouvelleCommandeRef: baseDette.nouvelleCommandeRef || "CODIMAC1006 (25/11/2026 - 100 T)",
+        tonnageTotal: tonnageTotal,
         montantTotal: detteTotale,
         montantPaye: paye,
-        rapMontant: Math.max(0, detteTotale - paye),
-        rapTonnes: Math.max(0, Math.round(((detteTotale - paye) / 71000) * 10) / 10)
+        tonnesPayees: Math.round((paye / 71000) * 10) / 10,
+        rapMontant: rapMontant,
+        rapTonnes: Math.max(0, Math.round((rapMontant / 71000) * 10) / 10)
       });
 
-      // 3. Stock Usine
+      // 3. Stock Usine (Calcul exact depuis les mouvements — fin définitive du bug Math.min)
       const stockA = dbA.stockUsine || {};
       const stockB = dbB.stockUsine || {};
       const mvtsA = Array.isArray(stockA.mouvements) ? stockA.mouvements : [];
       const mvtsB = Array.isArray(stockB.mouvements) ? stockB.mouvements : [];
       const mapM = new Map();
-      mvtsA.forEach(m => mapM.set(String(m.id || m.reference), m));
-      mvtsB.forEach(m => mapM.set(String(m.id || m.reference), m));
+      mvtsA.forEach(m => mapM.set(String(m.id || m.reference), Object.assign({}, m)));
+      mvtsB.forEach(m => mapM.set(String(m.id || m.reference), Object.assign({}, m)));
 
-      const dispo = (stockB.disponible !== undefined && stockA.disponible !== undefined)
-        ? Math.min(stockA.disponible, stockB.disponible)
-        : (stockB.disponible !== undefined ? stockB.disponible : (stockA.disponible !== undefined ? stockA.disponible : 40));
+      const mvtsFusionnes = Array.from(mapM.values());
+      let dispo = 0;
+      let mvtsPropres = mvtsFusionnes;
+      if (mvtsFusionnes.length > 0) {
+        const calc = calculerStockDepuisMouvements(mvtsFusionnes);
+        dispo = calc.disponible;
+        mvtsPropres = calc.mouvements;
+      } else {
+        dispo = stockB.disponible !== undefined ? Number(stockB.disponible) : (stockA.disponible !== undefined ? Number(stockA.disponible) : 0);
+      }
 
       fusion.stockUsine = Object.assign({}, stockA, stockB, {
         disponible: dispo,
-        mouvements: Array.from(mapM.values())
+        mouvements: mvtsPropres
       });
 
       // 4. Répertoire Chauffeurs
@@ -2504,7 +2745,8 @@ function dedoublonnerCommandes(liste) {
         if (fusion.detteActive) {
           const paye = Math.max(Number(fusion.detteActive.montantPaye) || 0, sommeNouveaux);
           fusion.detteActive.montantPaye = paye;
-          fusion.detteActive.rapMontant = Math.max(0, (Number(fusion.detteActive.montantTotal) || 12263000) - paye);
+          fusion.detteActive.tonnesPayees = Math.round((paye / 71000) * 10) / 10;
+          fusion.detteActive.rapMontant = Math.max(0, (Number(fusion.detteActive.montantTotal) || 19363000) - paye);
           fusion.detteActive.rapTonnes = Math.max(0, Math.round((fusion.detteActive.rapMontant / 71000) * 10) / 10);
         }
       })();
@@ -2590,7 +2832,7 @@ function dedoublonnerCommandes(liste) {
         if (manuel) {
           const nbCmds = DB.commandesClients.length;
           const rapDette = (DB.detteActive && DB.detteActive.rapMontant) ? fmtCFA(DB.detteActive.rapMontant) : '12 263 000 FCFA';
-          const stock = (DB.stockUsine && DB.stockUsine.disponible) ? DB.stockUsine.disponible : 40;
+          const stock = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 0;
           afficherNotificationSynchro("✅ Synchronisation Pro réussie ! (" + nbCmds + " clients • Dette: " + rapDette + " • Stock: " + stock + " T)");
         }
       } else {
@@ -2695,7 +2937,9 @@ function dedoublonnerCommandes(liste) {
 
     function getTotalPayeClient(cmd) {
       if (!cmd.paiements || !Array.isArray(cmd.paiements)) return cmd.acompte || 0;
-      return cmd.paiements.reduce((sum, p) => sum + (Number(p.montant) || 0), 0);
+      return cmd.paiements
+        .filter(p => p.id !== 1 && p.id !== '1' && !(p.ref && p.ref.includes('20 Tonnes réglées')))
+        .reduce((sum, p) => sum + (Number(p.montant) || 0), 0);
     }
 
     function getRapClient(cmd) {
@@ -3016,7 +3260,7 @@ function dedoublonnerCommandes(liste) {
         // DÉBIT AUTOMATIQUE DU STOCK USINE RESTANT (Sur les 40 Tonnes)
         const tonnesEnlevees = cmd.tonnage || chTonnage || 0;
         if (DB.stockUsine && tonnesEnlevees > 0) {
-          DB.stockUsine.disponible = Math.max(0, (DB.stockUsine.disponible || 40) - tonnesEnlevees);
+          DB.stockUsine.disponible = Math.max(0, (Number(DB.stockUsine.disponible) || 0) - tonnesEnlevees);
           if (!DB.stockUsine.mouvements) DB.stockUsine.mouvements = [];
           DB.stockUsine.mouvements.unshift({
             id: Date.now(),
@@ -3047,7 +3291,7 @@ function dedoublonnerCommandes(liste) {
       sauverDB();
       rafraichirInterface();
       closeModal('modal-dispatch-rapide');
-      alert("✅ Enlèvement et livraison validés pour " + (cmd ? cmd.client : "le client") + " (" + chTonnage + " T) !\nLe stock restant à l’usine est désormais de " + (DB.stockUsine ? DB.stockUsine.disponible : 35) + " Tonnes.");
+      alert("✅ Enlèvement et livraison validés pour " + (cmd ? cmd.client : "le client") + " (" + chTonnage + " T) !\nLe stock restant à l’usine est désormais de " + (DB.stockUsine && DB.stockUsine.disponible !== undefined ? DB.stockUsine.disponible : 0) + " Tonnes.");
     }
 
     // ==================== GESTION DU STOCK USINE (OPTION 2) ====================
@@ -3117,6 +3361,12 @@ function dedoublonnerCommandes(liste) {
         customInput.value = '';
       }
       if (!select) return;
+
+      const codimacBox = document.getElementById('mvt-codimac-dette-box');
+      if (codimacBox) {
+        if (type === 'ENTREE') codimacBox.classList.remove('hidden');
+        else codimacBox.classList.add('hidden');
+      }
 
       select.innerHTML = '';
 
@@ -3236,19 +3486,20 @@ function dedoublonnerCommandes(liste) {
       }
 
       if (!DB.stockUsine) {
-        DB.stockUsine = { disponible: 40, prixAchat: 71000, prixVente: 75000, mouvements: [] };
+        DB.stockUsine = { disponible: 0, prixAchat: 71000, prixVente: 75000, mouvements: [] };
       }
 
-      let nouveauDispo = DB.stockUsine.disponible;
+      const dateFr = new Date(date).toLocaleDateString('fr-FR');
+      let nouveauDispo = Number(DB.stockUsine.disponible) || 0;
       if (type === 'ENTREE') {
-        nouveauDispo += tonnage;
+        nouveauDispo = Math.round((nouveauDispo + tonnage) * 100) / 100;
       } else {
         if (tonnage > nouveauDispo) {
           if (!confirm("⚠️ Attention : le tonnage demandé (" + tonnage + " T) dépasse le stock actuel (" + nouveauDispo + " T). Voulez-vous tout de même valider ?")) {
             return;
           }
         }
-        nouveauDispo = Math.max(0, nouveauDispo - tonnage);
+        nouveauDispo = Math.max(0, Math.round((nouveauDispo - tonnage) * 100) / 100);
       }
 
       DB.stockUsine.disponible = nouveauDispo;
@@ -3256,7 +3507,7 @@ function dedoublonnerCommandes(liste) {
 
       DB.stockUsine.mouvements.unshift({
         id: Date.now(),
-        date: new Date(date).toLocaleDateString('fr-FR'),
+        date: dateFr,
         type: type,
         tonnage: tonnage,
         sacs: tonnage * 20,
@@ -3265,9 +3516,45 @@ function dedoublonnerCommandes(liste) {
         stockApres: nouveauDispo
       });
 
+      let msgDette = "";
+      const chkCodimac = document.getElementById('mvt-ouvrir-dette-codimac');
+      if (type === 'ENTREE' && chkCodimac && chkCodimac.checked && DB.detteActive) {
+        const puAchat = Number(DB.detteActive.prixUnitaireAchat) || 71000;
+        const montantAjout = tonnage * puAchat;
+        const ancienTotal = Number(DB.detteActive.montantTotal) || ((Number(DB.detteActive.detteAnterieure) || 0) + (Number(DB.detteActive.nouvelleCommandeMontant) || 0));
+        const ancienTonnes = Number(DB.detteActive.tonnageTotal) || ((Number(DB.detteActive.detteAnterieureTonnes) || 0) + (Number(DB.detteActive.nouvelleCommandeTonnes) || 0));
+
+        DB.detteActive.detteAnterieure = ancienTotal;
+        DB.detteActive.detteAnterieureTonnes = ancienTonnes;
+        DB.detteActive.detteAnterieureRef = "Engagements cumulés précédents (" + ancienTonnes + " T)";
+        DB.detteActive.nouvelleCommandeMontant = montantAjout;
+        DB.detteActive.nouvelleCommandeTonnes = tonnage;
+        DB.detteActive.nouvelleCommandeRef = ref + " (" + dateFr + " - " + tonnage + " T)";
+        DB.detteActive.montantTotal = ancienTotal + montantAjout;
+        DB.detteActive.tonnageTotal = ancienTonnes + tonnage;
+        const paye = Number(DB.detteActive.montantPaye) || 0;
+        DB.detteActive.rapMontant = Math.max(0, DB.detteActive.montantTotal - paye);
+        DB.detteActive.rapTonnes = Math.max(0, Math.round((DB.detteActive.rapMontant / puAchat) * 10) / 10);
+        DB.detteActive.tonnesPayees = Math.round((paye / puAchat) * 10) / 10;
+
+        if (!Array.isArray(DB.historiqueCommandes)) DB.historiqueCommandes = [];
+        DB.historiqueCommandes.push({
+          date: dateFr,
+          ref: ref,
+          tonnage: tonnage,
+          pu: puAchat,
+          total: montantAjout,
+          reglements: "Nouvelle commande ouverte (" + dateFr + ")",
+          totalPaye: 0,
+          rap: montantAjout,
+          solde: false
+        });
+        msgDette = "\n📋 Nouvelle dette CODIMAC ouverte : +" + fmtCFA(montantAjout) + " (Reste dû CODIMAC : " + fmtCFA(DB.detteActive.rapMontant) + ").";
+      }
+
       sauverDB();
       closeModal('modal-mouvement-stock');
-      alert("✅ Mouvement de stock enregistré ! Nouveau solde en usine : " + nouveauDispo + " Tonnes (" + (nouveauDispo * 20) + " sacs).");
+      alert("✅ Mouvement de stock enregistré ! Nouveau solde en usine : " + nouveauDispo + " Tonnes (" + (nouveauDispo * 20) + " sacs)." + msgDette);
     }
 
     // ==================== GESTION DES PAIEMENTS CLIENTS (TRANCHES PRO) ====================
@@ -3354,7 +3641,7 @@ function dedoublonnerCommandes(liste) {
       // Débit automatique du stock usine
       const tonnesEnlevees = cmd.tonnage || 0;
       if (DB.stockUsine && tonnesEnlevees > 0) {
-        DB.stockUsine.disponible = Math.max(0, (DB.stockUsine.disponible || 40) - tonnesEnlevees);
+        DB.stockUsine.disponible = Math.max(0, (Number(DB.stockUsine.disponible) || 0) - tonnesEnlevees);
         if (!DB.stockUsine.mouvements) DB.stockUsine.mouvements = [];
         DB.stockUsine.mouvements.unshift({
           id: Date.now(),
@@ -3370,7 +3657,7 @@ function dedoublonnerCommandes(liste) {
 
       sauverDB();
       rafraichirInterface();
-      alert("✅ Enlèvement réussi !\n- Client : " + cmd.client + " (" + cmd.tonnage + " Tonnes)\n- Statut passé à : LIVRÉ SUR CHANTIER\n- Stock Usine restant : " + (DB.stockUsine ? DB.stockUsine.disponible : 35) + " Tonnes.");
+      alert("✅ Enlèvement réussi !\n- Client : " + cmd.client + " (" + cmd.tonnage + " Tonnes)\n- Statut passé à : LIVRÉ SUR CHANTIER\n- Stock Usine restant : " + (DB.stockUsine && DB.stockUsine.disponible !== undefined ? DB.stockUsine.disponible : 0) + " Tonnes.");
     }
 
     function validerPaiementClient() {
@@ -3583,8 +3870,11 @@ function dedoublonnerCommandes(liste) {
     }
 
     function relancerClientWhatsApp(cmdId) {
-      const cmd = DB.commandesClients.find(c => c.id === cmdId);
-      if (!cmd) return;
+      const cmd = DB.commandesClients.find(c => String(c.id) === String(cmdId) || (c.client && c.client.toLowerCase() === String(cmdId).toLowerCase()));
+      if (!cmd) {
+        alert("Client ou commande introuvable.");
+        return;
+      }
 
       // Agrégation globale pour le client
       const nomClient = (cmd.client || '').trim().toLowerCase();
@@ -3603,7 +3893,7 @@ function dedoublonnerCommandes(liste) {
         totalValeurCmd += Number(c.valeurCommande) || (Number(c.tonnage) * Number(c.prixVenteTonne || 75000));
         totalAncienneDette += Number(c.ancienneDette) || 0;
         dejaPaye += getTotalPayeClient(c);
-        (c.paiements || []).forEach(p => tousPaiements.push(p));
+        (c.paiements || []).filter(p => p.id !== 1 && p.id !== '1' && !(p.ref && p.ref.includes('20 Tonnes réglées'))).forEach(p => tousPaiements.push(p));
       });
 
       const rap = Math.max(0, totalFacture - dejaPaye);
@@ -3611,18 +3901,19 @@ function dedoublonnerCommandes(liste) {
       
       let msg = "";
       if (rap <= 0) {
-        msg = "Bonjour *" + cmd.client + "*,\n\n" +
+        msg = "*ÉTABLISSEMENTS M. EKOUE*\n" +
+          "*Distribution & Négoce Ciment*\n" +
+          "Lomé - Togo • Tél : +228 90 28 88 75\n\n" +
+          "Bonjour *" + cmd.client + "*,\n\n" +
           "Nous vous confirmons que votre compte pour les livraisons de ciment Diamond CPJ-45 est *ENTIÈREMENT SOLDÉ* (Reste : 0 FCFA).\n\n" +
           "Merci pour votre confiance et fidélité !\n" +
-          "Établissements M. EKOUE - Distribution Ciment\nTél : +228 90 28 88 75";
+          "Cordialement,\nM. EKOUE (+228 90 28 88 75)";
       } else {
         const pu = Number(cmd.prixVenteTonne) || 75000;
         const tonnesRestantes = Math.round((rap / pu) * 10) / 10;
         const sacs = Math.round(tonnesRestantes * 20);
-        const dernierPaye = tousPaiements.length ? tousPaiements[tousPaiements.length - 1] : null;
 
         const paiementsValides = (tousPaiements || []).filter(p => (Number(p.montant) || 0) > 0);
-        const dernierPayeValide = paiementsValides.length ? paiementsValides[paiementsValides.length - 1] : null;
 
         let lignesLivraisons = "";
         if (cmd.ancienneDette && cmd.ancienneDette > 0) {
@@ -3636,41 +3927,104 @@ function dedoublonnerCommandes(liste) {
           lignesLivraisons += "• " + cmd.tonnage + " tonnes de ciment CPJ-45\n";
         }
 
+        let lignesPaiements = "";
+        if (paiementsValides.length > 0) {
+          paiementsValides.forEach(p => {
+            lignesPaiements += "• " + p.date + " : -" + fmtCFA(p.montant) + "\n";
+          });
+          lignesPaiements += "👉 *Total payé : " + fmtCFA(dejaPaye) + "*\n";
+        } else {
+          lignesPaiements = "• Aucun versement enregistré\n";
+        }
+
         msg = "*ÉTABLISSEMENTS M. EKOUE*\n" +
           "*Distribution & Négoce Ciment*\n" +
           "Lomé - Togo • Tél : +228 90 28 88 75\n\n" +
           "📋 *SITUATION COMPTE CLIENT : " + cmd.client.toUpperCase() + "*\n" +
           "📅 Date : " + dateAuj + "\n\n" +
-          "📦 *DÉTAIL DES LIVRAISONS*\n" +
+          "📦 *HISTORIQUE DES LIVRAISONS*\n" +
           lignesLivraisons +
-          (dernierPayeValide ? ("• Règlement reçu : -" + fmtCFA(dernierPayeValide.montant) + " (le " + dernierPayeValide.date + ")\n") : "") +
+          "👉 *Total facturé : " + fmtCFA(totalFacture) + "*\n\n" +
+          "💳 *HISTORIQUE DES PAIEMENTS REÇUS*\n" +
+          lignesPaiements +
           "\n🔴 *TOTAL RESTANT DÛ : " + fmtCFA(rap) + "*\n" +
           "📦 Équivalent restant : *" + tonnesRestantes + " Tonnes* (" + sacs + " sacs CPJ-45)\n\n" +
           "Merci pour votre confiance et pour le règlement du solde restant.\n" +
           "Cordialement,\nM. EKOUE (+228 90 28 88 75)";
       }
 
-      // Nettoyage et formatage du numéro Togo (évite tout doublon d'indicatif)
+      // Nettoyage et formatage du numéro Togo
       let tel = (cmd.telephone || '').replace(/[^0-9]/g, '');
-      if (tel.startsWith('00228')) {
-        tel = tel.substring(5);
-      } else if (tel.startsWith('228')) {
-        tel = tel.substring(3);
-      }
-      const numComplet = '228' + tel;
-      const url = "https://wa.me/" + numComplet + "?text=" + encodeURIComponent(msg);
+      if (tel.startsWith('00228')) tel = tel.substring(5);
+      else if (tel.startsWith('228')) tel = tel.substring(3);
 
-      // Déclencheur direct par balise <a> pour empêcher le blocage sur iPhone / Android
-      const link = document.createElement('a');
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      document.body.appendChild(link);
-      link.click();
-      setTimeout(() => link.remove(), 400);
+      const numComplet = tel ? ('228' + tel) : '';
+      const urlApp = numComplet ? ("https://wa.me/" + numComplet + "?text=" + encodeURIComponent(msg)) : ("https://wa.me/?text=" + encodeURIComponent(msg));
+      const urlWeb = numComplet ? ("https://web.whatsapp.com/send?phone=" + numComplet + "&text=" + encodeURIComponent(msg)) : ("https://web.whatsapp.com/send?text=" + encodeURIComponent(msg));
+
+      // 1. Remplir et afficher la modale anti-blocage WhatsApp
+      const titreEl = document.getElementById('wa-modal-titre');
+      const destEl = document.getElementById('wa-modal-destinataire');
+      const msgEl = document.getElementById('wa-modal-message');
+      const btnOpen = document.getElementById('wa-modal-btn-open');
+      const btnWeb = document.getElementById('wa-modal-btn-web');
+      const alertCopy = document.getElementById('wa-modal-copy-alert');
+
+      if (titreEl) titreEl.textContent = "Situation Client : " + (cmd.client || 'Client');
+      if (destEl) destEl.textContent = tel ? ("Destinataire : +228 " + tel) : "Numéro non renseigné (choisir le contact dans WhatsApp)";
+      if (msgEl) msgEl.textContent = msg;
+      if (btnOpen) btnOpen.href = urlApp;
+      if (btnWeb) btnWeb.href = urlWeb;
+      if (alertCopy) alertCopy.classList.add('hidden');
+
+      if (typeof openModal === 'function') {
+        openModal('modal-whatsapp-client');
+      }
+
+      // 2. Tenter également l'ouverture directe automatique
+      try {
+        const win = window.open(urlApp, '_blank');
+        if (win) win.focus();
+      } catch (e) {
+        console.warn("Ouverture automatique bloquée par le navigateur, la modale reste accessible :", e);
+      }
     }
 
-    // ==================== GESTION DETTE CODIMAC & REÇUS ====================
+    function copierMessageWhatsAppModal() {
+      const msgEl = document.getElementById('wa-modal-message');
+      if (!msgEl) return;
+      const texte = msgEl.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texte).then(() => {
+          const al = document.getElementById('wa-modal-copy-alert');
+          if (al) {
+            al.classList.remove('hidden');
+            setTimeout(() => al.classList.add('hidden'), 3500);
+          }
+        }).catch(() => fallbackSelection(msgEl));
+      } else {
+        fallbackSelection(msgEl);
+      }
+    }
+
+    function fallbackSelection(el) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try {
+        document.execCommand('copy');
+        const al = document.getElementById('wa-modal-copy-alert');
+        if (al) {
+          al.classList.remove('hidden');
+          setTimeout(() => al.classList.add('hidden'), 3500);
+        }
+      } catch (err) {
+        alert("Texte sélectionné. Appuyez sur Ctrl+C (ou Copier sur mobile).");
+      }
+    }
+
     function enregistrerPaiementCODIMAC() {
       const numero = document.getElementById('recu-numero').value.trim() || ("Reçu N° " + Math.floor(1000 + Math.random()*9000));
       const date = document.getElementById('recu-date').value || new Date().toISOString().split('T')[0];
@@ -3685,10 +4039,10 @@ function dedoublonnerCommandes(liste) {
       const tonnesEquiv = Math.round((montant / 71000) * 10) / 10;
 
       // Décrémenter la dette active
-      DB.detteActive.montantPaye += montant;
-      DB.detteActive.tonnesPayees = Math.min(100, Math.round((DB.detteActive.tonnesPayees + tonnesEquiv) * 10) / 10);
-      DB.detteActive.rapMontant = Math.max(0, DB.detteActive.montantTotal - DB.detteActive.montantPaye);
-      DB.detteActive.rapTonnes = Math.max(0, Math.round((DB.detteActive.tonnageTotal - DB.detteActive.tonnesPayees) * 10) / 10);
+      DB.detteActive.montantPaye = (Number(DB.detteActive.montantPaye) || 0) + montant;
+      DB.detteActive.tonnesPayees = Math.round((DB.detteActive.montantPaye / 71000) * 10) / 10;
+      DB.detteActive.rapMontant = Math.max(0, (Number(DB.detteActive.montantTotal) || 19363000) - DB.detteActive.montantPaye);
+      DB.detteActive.rapTonnes = Math.max(0, Math.round((DB.detteActive.rapMontant / 71000) * 10) / 10);
       DB.detteActive.dateDernierReglement = new Date(date).toLocaleDateString('fr-FR');
 
       const cmdRef = document.getElementById('recu-commande-ref') ? document.getElementById('recu-commande-ref').value : "CD N° 21/1-C-SAR/COD";
@@ -3805,8 +4159,13 @@ function dedoublonnerCommandes(liste) {
 
     // ==================== RENDU COMPLET DE L'INTERFACE ====================
     function rafraichirInterface() {
-      // 1. Stock Usine
-      const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 40;
+      // 1. Stock Usine (calculé exactement depuis les mouvements)
+      if (DB.stockUsine && Array.isArray(DB.stockUsine.mouvements) && DB.stockUsine.mouvements.length > 0) {
+        const calcStock = calculerStockDepuisMouvements(DB.stockUsine.mouvements);
+        DB.stockUsine.disponible = calcStock.disponible;
+        DB.stockUsine.mouvements = calcStock.mouvements;
+      }
+      const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 0;
       document.getElementById('banner-stock').innerText = stockDispo + " Tonnes";
       document.getElementById('kpi-stock-usine').innerText = stockDispo + " T";
       document.getElementById('focus-stock-tonnes').innerText = stockDispo + " Tonnes";
@@ -3817,17 +4176,22 @@ function dedoublonnerCommandes(liste) {
       document.getElementById('stock-detail-vente').innerText = fmtCFA(stockDispo * 75000);
       document.getElementById('stock-detail-marge').innerText = "+ " + fmtCFA(stockDispo * 4000);
 
-      // 2. Bannière Dette CODIMAC & RAP
-      const detteAnt = Number(DB.detteActive.detteAnterieure) || 5163000;
+      // 2. Bannière Dette CODIMAC & RAP (Dynamique)
+      const detteAnt = Number(DB.detteActive.detteAnterieure) || 12263000;
       const detteNouv = Number(DB.detteActive.nouvelleCommandeMontant) || 7100000;
+      const detteAntTonnes = Number(DB.detteActive.detteAnterieureTonnes) || 173;
+      const detteNouvTonnes = Number(DB.detteActive.nouvelleCommandeTonnes) || 100;
       const montantPayeDette = Number(DB.detteActive.montantPaye) || 0;
       const detteTotaleCODIMAC = Math.max(0, (detteAnt + detteNouv) - montantPayeDette);
 
       DB.detteActive.detteAnterieure = detteAnt;
       DB.detteActive.nouvelleCommandeMontant = detteNouv;
+      DB.detteActive.detteAnterieureTonnes = detteAntTonnes;
+      DB.detteActive.nouvelleCommandeTonnes = detteNouvTonnes;
       DB.detteActive.montantTotal = detteAnt + detteNouv;
       DB.detteActive.rapMontant = detteTotaleCODIMAC;
-      DB.detteActive.tonnageTotal = 173;
+      DB.detteActive.tonnageTotal = detteAntTonnes + detteNouvTonnes;
+      DB.detteActive.tonnesPayees = Math.round((montantPayeDette / 71000) * 10) / 10;
       DB.detteActive.rapTonnes = Math.max(0, Math.round((detteTotaleCODIMAC / 71000) * 10) / 10);
 
       document.getElementById('banner-rap').innerText = fmtCFA(detteTotaleCODIMAC);
@@ -3857,7 +4221,7 @@ function dedoublonnerCommandes(liste) {
       if (elBilanDetteReste) {
         elBilanDetteReste.innerText = fmtCFA(detteTotaleCODIMAC);
         const elBDTonnes = document.getElementById('bilan-dette-tonnes');
-        if (elBDTonnes) elBDTonnes.innerText = DB.detteActive.rapTonnes + " Tonnes (100 T comm. + 73 T ant.)";
+        if (elBDTonnes) elBDTonnes.innerText = DB.detteActive.rapTonnes + " Tonnes (sur " + DB.detteActive.tonnageTotal + " T engagées)";
         const elBDPaye = document.getElementById('bilan-dette-paye');
         if (elBDPaye) elBDPaye.innerText = fmtCFA(montantPayeDette) + " (" + DB.detteActive.tonnesPayees + " T)";
         const elBDAnterieur = document.getElementById('bilan-dette-anterieur');
@@ -4309,7 +4673,7 @@ function dedoublonnerCommandes(liste) {
       const detteNouv = Number(DB.detteActive.nouvelleCommandeMontant) || 7100000;
       const montantPaye = Number(DB.detteActive.montantPaye) || 0;
       const detteTotale = Math.max(0, (detteAnt + detteNouv) - montantPaye);
-      const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 40;
+      const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 0;
       const creances = cmds.reduce((a, c) => a + getRapClient(c), 0);
       const encaisse = cmds.reduce((a, c) => a + getTotalPayeClient(c), 0);
       const entete = '*ÉTABLISSEMENTS M. EKOUE*\n';
@@ -4337,14 +4701,14 @@ function dedoublonnerCommandes(liste) {
         m = entete + '🏭 *SITUATION DU COMPTE FOURNISSEUR CODIMAC*\n' +
           '📅 *Date : ' + date + ' à ' + heure + '*\n\n' +
           '📋 *DÉTAIL DES ENGAGEMENTS*\n' +
-          '• Dette antérieure (' + (DB.detteActive.detteAnterieureTonnes || 73) + ' T) : ' + fmtCFA(detteAnt) + '\n' +
-          '• Nouvelle commande (' + (DB.detteActive.nouvelleCommandeTonnes || 100) + ' T) : ' + fmtCFA(detteNouv) + '\n' +
-          '• Total engagements (173 T) : ' + fmtCFA(detteAnt + detteNouv) + '\n\n' +
+          '• Engagements précédents (' + (DB.detteActive.detteAnterieureTonnes || 173) + ' T) : ' + fmtCFA(detteAnt) + '\n' +
+          '• Nouvelle commande ' + (DB.detteActive.nouvelleCommandeRef || 'CODIMAC1006 (100 T)') + ' : ' + fmtCFA(detteNouv) + '\n' +
+          '• Total engagements (' + (DB.detteActive.tonnageTotal || 273) + ' T) : ' + fmtCFA(detteAnt + detteNouv) + '\n\n' +
           '💳 *VERSEMENTS EFFECTUÉS*\n' +
-          '• Total réglé (' + (DB.detteActive.tonnesPayees || 32) + ' T) : ' + fmtCFA(montantPaye) + '\n' +
+          '• Total réglé (' + (Math.round((montantPaye / 71000) * 10) / 10) + ' T) : ' + fmtCFA(montantPaye) + '\n' +
           (dernierRecu ? '• Dernier versement : ' + dernierRecu.numero + ' du ' + dernierRecu.date + ' (' + fmtCFA(dernierRecu.montant) + ' / ' + dernierRecu.tonnes + ' T)\n' : '') +
           '\n🔴 *RESTE À PAYER CODIMAC : ' + fmtCFA(detteTotale) + '*\n' +
-          '📦 Équivalent restant : ' + (DB.detteActive.rapTonnes || 140.7) + ' Tonnes (soit ' + Math.round((DB.detteActive.rapTonnes || 140.7) * 20) + ' sacs CPJ-45)\n' +
+          '📦 Équivalent restant : ' + (DB.detteActive.rapTonnes !== undefined ? DB.detteActive.rapTonnes : 0) + ' Tonnes (soit ' + Math.round((DB.detteActive.rapTonnes !== undefined ? DB.detteActive.rapTonnes : 0) * 20) + ' sacs CPJ-45)\n' +
           (detteTotale === 0 ? '\n🎉 DETTE FOURNISSEUR ENTIÈREMENT SOLDÉE À 0 FCFA !\n' : '');
       } else if (type === 'STOCK_USINE') {
         const mv = ((DB.stockUsine && DB.stockUsine.mouvements) || []).slice(0, 5);
@@ -4509,7 +4873,7 @@ function dedoublonnerCommandes(liste) {
         const totalVentesClients = DB.commandesClients.reduce((acc, c) => acc + c.totalVente, 0);
         const totalEncaisseClients = DB.commandesClients.reduce((acc, c) => acc + getTotalPayeClient(c), 0);
         const creancesTotales = DB.commandesClients.reduce((acc, c) => acc + getRapClient(c), 0);
-        const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 40;
+        const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 0;
         const valeurStockVente = stockDispo * 75000;
         const actifTotal = creancesTotales + valeurStockVente;
         
@@ -4744,7 +5108,7 @@ function dedoublonnerCommandes(liste) {
           '</div>' +
         '</div>';
       } else if (type === 'STOCK_USINE') {
-        const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 40;
+        const stockDispo = (DB.stockUsine && DB.stockUsine.disponible !== undefined) ? DB.stockUsine.disponible : 0;
         const mvts = (DB.stockUsine && DB.stockUsine.mouvements) ? DB.stockUsine.mouvements : [];
 
         cont.innerHTML = '<div class="border-b-2 border-slate-900 pb-4 mb-6 flex justify-between items-start">' +

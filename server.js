@@ -107,6 +107,30 @@ function dedoublonnerCommandes(liste) {
   return res;
 }
 
+function calculerStockDepuisMouvements(mouvements) {
+  if (!Array.isArray(mouvements) || mouvements.length === 0) return { disponible: 0, mouvements: [] };
+  const tries = [...mouvements].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+  let solde = 0;
+  tries.forEach(m => {
+    // id === 2 (LIVR-CUMUL-01) est l'historique antérieur aux 40 T de départ (id === 1)
+    if (String(m.id) === '2' || m.reference === 'LIVR-CUMUL-01') {
+      m.stockApres = 40;
+      return;
+    }
+    const qte = Number(m.tonnage) || 0;
+    if (m.type === 'ENTREE') {
+      solde += qte;
+    } else if (m.type === 'SORTIE') {
+      solde = Math.max(0, solde - qte);
+    }
+    solde = Math.round(solde * 100) / 100;
+    m.stockApres = solde;
+  });
+  // Ordre d'affichage : plus récents en haut, mouvements initiaux (id 1 & 2) en bas
+  const affichage = [...tries].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+  return { disponible: solde, mouvements: affichage };
+}
+
 function fusionnerBases(dbA, dbB) {
   if (!dbA && !dbB) return {};
   if (!dbA) return JSON.parse(JSON.stringify(dbB));
@@ -141,8 +165,9 @@ function fusionnerBases(dbA, dbB) {
         : (cB.statutLivraison || cA.statutLivraison);
 
       mapCmds.set(cle, Object.assign({}, cA, cB, {
-        paiements: Array.from(mapP.values()),
+        paiements: Array.from(mapP.values()).filter(p => (Number(p.montant) || 0) > 0 && !(String(cB.id || cA.id) === '103' && (String(p.id) === '1' || (p.ref && p.ref.includes('20 Tonnes réglées'))))),
         statutLivraison: statutLivraison,
+        livraisons: cB.livraisons || cA.livraisons,
         telephone: cB.telephone || cA.telephone,
         chauffeurAssigne: cB.chauffeurAssigne || cA.chauffeurAssigne
       }));
@@ -151,39 +176,70 @@ function fusionnerBases(dbA, dbB) {
 
   fusion.commandesClients = dedoublonnerCommandes(Array.from(mapCmds.values()));
 
-  // 2. Dette CODIMAC (Fixée à 12 263 000 FCFA avec le plus grand montant payé)
+  // 2. Dette CODIMAC (Dynamique : conserve toujours le cycle le plus récent / engagement total le plus élevé)
   const detteA = dbA.detteActive || {};
   const detteB = dbB.detteActive || {};
+  const totalA = Number(detteA.montantTotal) || ((Number(detteA.detteAnterieure) || 0) + (Number(detteA.nouvelleCommandeMontant) || 0)) || 12263000;
+  const totalB = Number(detteB.montantTotal) || ((Number(detteB.detteAnterieure) || 0) + (Number(detteB.nouvelleCommandeMontant) || 0)) || 12263000;
+  const baseDette = (totalB >= totalA) ? detteB : detteA;
+  const autreDette = (totalB >= totalA) ? detteA : detteB;
+
+  let detteAnt = Number(baseDette.detteAnterieure) || 12263000;
+  let detteAntTonnes = Number(baseDette.detteAnterieureTonnes) || 173;
+  let detteNouv = Number(baseDette.nouvelleCommandeMontant) || 7100000;
+  let detteNouvTonnes = Number(baseDette.nouvelleCommandeTonnes) || 100;
+  let detteTotale = detteAnt + detteNouv;
+  let tonnageTotal = detteAntTonnes + detteNouvTonnes;
+
+  // Garantie minimale : inclut le cycle CODIMAC1006 (19 363 000 FCFA / 273 T)
+  if (detteTotale < 19363000) {
+    detteAnt = 12263000;
+    detteAntTonnes = 173;
+    detteNouv = 7100000;
+    detteNouvTonnes = 100;
+    detteTotale = 19363000;
+    tonnageTotal = 273;
+  }
+
   const paye = Math.max(Number(detteA.montantPaye) || 0, Number(detteB.montantPaye) || 0);
-  const detteTotale = 12263000;
-  fusion.detteActive = Object.assign({}, detteA, detteB, {
-    detteAnterieure: 5163000,
-    detteAnterieureTonnes: 73,
-    nouvelleCommandeMontant: 7100000,
-    nouvelleCommandeTonnes: 100,
-    tonnageTotal: 173,
+  const rapMontant = Math.max(0, detteTotale - paye);
+  fusion.detteActive = Object.assign({}, autreDette, baseDette, {
+    detteAnterieure: detteAnt,
+    detteAnterieureTonnes: detteAntTonnes,
+    nouvelleCommandeMontant: detteNouv,
+    nouvelleCommandeTonnes: detteNouvTonnes,
+    nouvelleCommandeRef: baseDette.nouvelleCommandeRef || "CODIMAC1006 (25/11/2026 - 100 T)",
+    tonnageTotal: tonnageTotal,
     montantTotal: detteTotale,
     montantPaye: paye,
-    rapMontant: Math.max(0, detteTotale - paye),
-    rapTonnes: Math.max(0, Math.round(((detteTotale - paye) / 71000) * 10) / 10)
+    tonnesPayees: Math.round((paye / 71000) * 10) / 10,
+    rapMontant: rapMontant,
+    rapTonnes: Math.max(0, Math.round((rapMontant / 71000) * 10) / 10)
   });
 
-  // 3. Stock Usine
+  // 3. Stock Usine (Calcul exact basé sur l'historique réel des mouvements — fin du bug Math.min)
   const stockA = dbA.stockUsine || {};
   const stockB = dbB.stockUsine || {};
   const mvtsA = Array.isArray(stockA.mouvements) ? stockA.mouvements : [];
   const mvtsB = Array.isArray(stockB.mouvements) ? stockB.mouvements : [];
   const mapM = new Map();
-  mvtsA.forEach(m => mapM.set(String(m.id || m.reference), m));
-  mvtsB.forEach(m => mapM.set(String(m.id || m.reference), m));
+  mvtsA.forEach(m => mapM.set(String(m.id || m.reference), Object.assign({}, m)));
+  mvtsB.forEach(m => mapM.set(String(m.id || m.reference), Object.assign({}, m)));
 
-  const dispo = (stockB.disponible !== undefined && stockA.disponible !== undefined)
-    ? Math.min(stockA.disponible, stockB.disponible)
-    : (stockB.disponible !== undefined ? stockB.disponible : (stockA.disponible !== undefined ? stockA.disponible : 40));
+  const mvtsFusionnes = Array.from(mapM.values());
+  let dispo = 0;
+  let mvtsPropres = mvtsFusionnes;
+  if (mvtsFusionnes.length > 0) {
+    const calc = calculerStockDepuisMouvements(mvtsFusionnes);
+    dispo = calc.disponible;
+    mvtsPropres = calc.mouvements;
+  } else {
+    dispo = stockB.disponible !== undefined ? Number(stockB.disponible) : (stockA.disponible !== undefined ? Number(stockA.disponible) : 0);
+  }
 
   fusion.stockUsine = Object.assign({}, stockA, stockB, {
     disponible: dispo,
-    mouvements: Array.from(mapM.values())
+    mouvements: mvtsPropres
   });
 
   // 4. Chauffeurs
@@ -246,7 +302,8 @@ function fusionnerBases(dbA, dbB) {
     if (fusion.detteActive) {
       const paye = Math.max(Number(fusion.detteActive.montantPaye) || 0, sommeNouveaux);
       fusion.detteActive.montantPaye = paye;
-      fusion.detteActive.rapMontant = Math.max(0, (Number(fusion.detteActive.montantTotal) || 12263000) - paye);
+      fusion.detteActive.tonnesPayees = Math.round((paye / 71000) * 10) / 10;
+      fusion.detteActive.rapMontant = Math.max(0, (Number(fusion.detteActive.montantTotal) || 19363000) - paye);
       fusion.detteActive.rapTonnes = Math.max(0, Math.round((fusion.detteActive.rapMontant / 71000) * 10) / 10);
     }
   })();

@@ -1,13 +1,153 @@
 {
-  "codePIN": "2026",
+  "codePIN": "1331",
   "stockUsine": {
-    "disponible": 40,
-    "commandeSource": "CD N °01/173-C-GGF/COD (100 Tonnes)",
+    "disponible": 5,
+    "commandeSource": "CODIMAC1006 (25/11/2026 - 100 Tonnes)",
     "tonnageInitialCommande": 100,
-    "tonnageEnleve": 60,
+    "tonnageEnleve": 95,
     "prixAchat": 71000,
     "prixVente": 75000,
     "mouvements": [
+      {
+        "id": 1797695000000,
+        "date": "19/12/2026",
+        "type": "SORTIE",
+        "tonnage": 40,
+        "sacs": 800,
+        "reference": "REGUL-STOCK-1912",
+        "motif": "Régularisation enlèvements antérieurs lot CODIMAC1006 (Solde réel constaté en usine : 5 T)",
+        "stockApres": 5
+      },
+      {
+        "id": 1797692840488,
+        "date": "19/12/2026",
+        "type": "SORTIE",
+        "tonnage": 25,
+        "sacs": 500,
+        "reference": "ENLEV-8816",
+        "motif": "Enlèvement camion pour Tonoukouti (Tonoukouti)",
+        "stockApres": 45
+      },
+      {
+        "id": 1797692694304,
+        "date": "19/12/2026",
+        "type": "SORTIE",
+        "tonnage": 5,
+        "sacs": 100,
+        "reference": "ENLEV-3589",
+        "motif": "Enlèvement camion pour Plassi (Boutique)",
+        "stockApres": 70
+      },
+      {
+        "id": 1797692660742,
+        "date": "19/12/2026",
+        "type": "SORTIE",
+        "tonnage": 5,
+        "sacs": 100,
+        "reference": "ENLEV-3721",
+        "motif": "Enlèvement camion pour Eric Boukpessi (Boutique)",
+        "stockApres": 75
+      },
+      {
+        "id": 1797692627515,
+        "date": "19/12/2026",
+        "type": "SORTIE",
+        "tonnage": 20,
+        "sacs": 400,
+        "reference": "ENLEV-7902",
+        "motif": "Enlèvement camion pour Awoide (Aveta)",
+        "stockApres": 80
+      },
+      {
+        "id": 1797691974399,
+        "date": "25/11/2026",
+        "type": "ENTREE",
+        "tonnage": 100,
+        "sacs": 2000,
+        "reference": "CODIMAC1006",
+        "motif": "Approvisionnement Diamond Cement (Commande CD N° 21/1)",
+        "stockApres": 100
+      },
+      {
+        "id": 1794655391394,
+        "date": "14/11/2026",
+        "type": "SORTIE",
+        "tonnage": 5,
+        "sacs": 100,
+        "reference": "BL-TONOU-03",
+        "motif": "Livraison / Enlèvement : Tonoukouti (Tonoukouti)",
+        "stockApres": 0
+      },
+      {
+        "id": 1793789465199,
+        "date": "04/11/2026",
+        "type": "SORTIE",
+        "tonnage": 10,
+        "sacs": 200,
+        "reference": "BL-TONOU-02",
+        "motif": "Livraison / Enlèvement : Tonoukouti (Tonoukouti)",
+        "stockApres": 5
+      },
+      {
+        "id": 1793487358618,
+        "date": "29/10/2026",
+        "type": "SORTIE",
+        "tonnage": 5,
+        "sacs": 100,
+        "reference": "BL-DAMARI-01",
+        "motif": "Livraison / Enlèvement : Da Marie (Boloumondji)",
+        "stockApres": 15
+      },
+      {
+        "id": 1792847531470,
+        "date": "24/10/2026",
+        "type": "SORTIE",
+        "tonnage": 5,
+        "sacs": 100,
+        "reference": "BL-DODJID-01",
+        "motif": "Livraison / Enlèvement : Dodji Driver (Sous distributeur)",
+        "stockApres": 20
+      },
+      {
+        "id": 1792847506888,
+        "date": "24/10/2026",
+        "type": "SORTIE",
+        "tonnage": 5,
+        "sacs": 100,
+        "reference": "BL-ERICBO-01",
+        "motif": "Livraison / Enlèvement : Eric Boukpessi (Boutique)",
+        "stockApres": 25
+      },
+      {
+        "id": 1791928421365,
+        "date": "13/10/2026",
+        "type": "SORTIE",
+        "tonnage": 5,
+        "sacs": 100,
+        "reference": "BL-PLASSI-01",
+        "motif": "Livraison / Enlèvement : Plassi (Boutique)",
+        "stockApres": 30
+      },
+      {
+        "id": 1791928402438,
+        "date": "13/10/2026",
+        "type": "SORTIE",
+        "tonnage": 5,
+        "sacs": 100,
+        "reference": "BL-TONOU-01",
+        "motif": "Livraison / Enlèvement : Tonoukouti (Dépôt Tonoukouti (Enlèvement autonome))",
+        "stockApres": 35
+      },
+      {
+        "id": 2,
+        "date": "06/10/2026",
+        "type": "SORTIE",
+        "tonnage": 60,
+        "sacs": 1200,
+        "reference": "LIVR-CUMUL-01",
+        "motif": "Enlèvements usine cumulés (60 Tonnes livrées)",
+        "stockApres": 40
+      },
       {
         "id": 1,
         "date": "10/10/2026",
@@ -22,24 +162,64 @@
   },
   "detteActive": {
     "fournisseur": "CODIMAC (Comptoir de Distribution de Matériaux de Construction)",
-    "detteAnterieure": 5163000,
-    "detteAnterieureRef": "CD N° 21/1-C-SAR/COD (31/08/2026 - 73 T)",
-    "detteAnterieureTonnes": 73,
+    "detteAnterieure": 12263000,
+    "detteAnterieureRef": "Ancien cycle cumulé CD 21/1 + CD 01/173 (173 T)",
+    "detteAnterieureTonnes": 173,
     "nouvelleCommandeMontant": 7100000,
-    "nouvelleCommandeRef": "CD N °01/173-C-GGF/COD (30/09/2026 - 100 T)",
+    "nouvelleCommandeRef": "CODIMAC1006 (25/11/2026 - 100 T)",
     "nouvelleCommandeTonnes": 100,
-    "tonnageTotal": 173,
+    "tonnageTotal": 273,
     "prixUnitaireAchat": 71000,
-    "montantTotal": 12263000,
+    "montantTotal": 19363000,
     "destination": "AKÉPÉ",
     "typeCiment": "CPJ-45 (Diamond Cement)",
-    "tonnesPayees": 32,
-    "montantPaye": 2272000,
-    "dateDernierReglement": "19/10/2026",
-    "rapTonnes": 140.7,
-    "rapMontant": 9991000
+    "tonnesPayees": 183,
+    "montantPaye": 12993000,
+    "dateDernierReglement": "25/11/2026",
+    "rapTonnes": 89.7,
+    "rapMontant": 6370000
   },
   "recusCODIMAC": [
+    {
+      "id": 1797692281840,
+      "numero": "0000797",
+      "date": "25/11/2026",
+      "montant": 1846000,
+      "mode": "Espèces",
+      "commandes": "CD N° 21/1-C-SAR/COD",
+      "caisse": "Caisse CODIMAC",
+      "tonnes": 26
+    },
+    {
+      "id": 1797692177898,
+      "numero": "0000610",
+      "date": "08/12/2026",
+      "montant": 4260000,
+      "mode": "Espèces",
+      "commandes": "CD N° 21/1-C-SAR/COD",
+      "caisse": "Caisse CODIMAC",
+      "tonnes": 60
+    },
+    {
+      "id": 1794996093254,
+      "numero": "0000776",
+      "date": "10/11/2026",
+      "montant": 1065000,
+      "mode": "Espèces",
+      "commandes": "CD N° 21/1-C-SAR/COD",
+      "caisse": "Caisse CODIMAC",
+      "tonnes": 15
+    },
+    {
+      "id": 1793560914901,
+      "numero": "00007770",
+      "date": "01/11/2026",
+      "montant": 3550000,
+      "mode": "Espèces",
+      "commandes": "CD N° 21/1-C-SAR/COD",
+      "caisse": "Caisse CODIMAC",
+      "tonnes": 50
+    },
     {
       "id": 1792441777475,
       "numero": "Reçu N° 000757",
@@ -51,16 +231,6 @@
       "tonnes": 32
     },
     {
-      "id": 1,
-      "numero": "Reçu N° 0000599",
-      "date": "27/05/2026",
-      "montant": 1200000,
-      "mode": "Chèque (CH.T)",
-      "commandes": "CD N°655 (787 900 F) + CD N°678 (412 100 F)",
-      "caisse": "Caisse CODIMAC Agoè Demakpoè",
-      "tonnes": 17
-    },
-    {
       "id": 2,
       "numero": "Versement CD-21/1",
       "date": "30/09/2026",
@@ -69,6 +239,16 @@
       "commandes": "CD N° 21/1-C-SAR/COD",
       "caisse": "Caisse Principale",
       "tonnes": 27
+    },
+    {
+      "id": 1,
+      "numero": "Reçu N° 0000599",
+      "date": "27/05/2026",
+      "montant": 1200000,
+      "mode": "Chèque (CH.T)",
+      "commandes": "CD N°655 (787 900 F) + CD N°678 (412 100 F)",
+      "caisse": "Caisse CODIMAC Agoè Demakpoè",
+      "tonnes": 17
     }
   ],
   "historiqueCommandes": [
@@ -177,10 +357,37 @@
       "tonnage": 100,
       "pu": 71000,
       "total": 7100000,
-      "reglements": "27T: 1 937 000 F (30/09/2026) | 32T: 2 272 000 F (19/10/2026)",
-      "totalPaye": 4209000,
-      "rap": 2891000,
-      "solde": false
+      "reglements": "27T: 1 937 000 F (30/09/2026) | 32T: 2 272 000 F (19/10/2026) | 50T: 3 550 000 FCFA (01/11/2026) | 15T: 1 065 000 FCFA (10/11/2026) | 60T: 4 260 000 FCFA (08/12/2026) | 26T: 1 846 000 FCFA (25/11/2026)",
+      "totalPaye": 14930000,
+      "rap": 0,
+      "solde": true
+    },
+    {
+      "date": "30/09/2026",
+      "ref": "CD N° 01/173-C-GGF/COD",
+      "tonnage": 100,
+      "pu": 71000,
+      "total": 7100000,
+      "reglements": "Soldée via versements cumulés (jusqu'au 08/12/2026)",
+      "totalPaye": 7100000,
+      "rap": 0,
+      "solde": true,
+      "emetteur": "GGF SERVICES SARL",
+      "destination": "AKEPE",
+      "typeCiment": "CPJ-45"
+    },
+    {
+      "date": "25/11/2026",
+      "ref": "CODIMAC1006",
+      "tonnage": 100,
+      "pu": 71000,
+      "total": 7100000,
+      "reglements": "Avance reportée du reçu 0000610 (08/12/2026) : 730 000 FCFA",
+      "totalPaye": 730000,
+      "rap": 6370000,
+      "solde": false,
+      "destination": "AKÉPÉ",
+      "typeCiment": "CPJ-45"
     },
     {
       "date": "30/09/2026",
@@ -210,7 +417,15 @@
       "valeurCommande": 750000,
       "ancienneDette": 91000,
       "totalVente": 841000,
-      "paiements": [],
+      "paiements": [
+        {
+          "id": 1792438185500,
+          "date": "19/10/2026",
+          "montant": 300000,
+          "mode": "Espèces",
+          "ref": "1er versement sur cette manche"
+        }
+      ],
       "statutLivraison": "LIVRE",
       "chauffeurAssigne": "Camion Usine"
     },
@@ -233,6 +448,20 @@
           "montant": 340000,
           "mode": "Espèces",
           "ref": "1er paiement"
+        },
+        {
+          "id": 1792179225896,
+          "date": "16/10/2026",
+          "montant": 375000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 5895"
+        },
+        {
+          "id": 1793552672379,
+          "date": "01/11/2026",
+          "montant": 210000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 2379"
         }
       ],
       "statutLivraison": "AUTONOME_SOUS_DISTRIBUTEUR",
@@ -252,22 +481,53 @@
       "totalVente": 4680000,
       "paiements": [
         {
-          "id": 1,
-          "date": "06/10/2026",
-          "montant": 1500000,
-          "mode": "Espèces / Virement",
-          "ref": "Paiement 20 Tonnes réglées"
-        },
-        {
           "id": 1792618900000,
           "date": "20/10/2026",
           "montant": 500000,
           "mode": "Versement",
           "ref": "Règlement du 20/10/2026 (500 000 F)"
+        },
+        {
+          "id": 1792737268322,
+          "date": "23/10/2026",
+          "montant": 1000000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 8322"
+        },
+        {
+          "id": 1793484705662,
+          "date": "30/10/2026",
+          "montant": 1000000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 5662"
+        },
+        {
+          "id": 1797693847918,
+          "date": "19/12/2026",
+          "montant": 2180000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 7918"
         }
       ],
       "statutLivraison": "AUTONOME_SOUS_DISTRIBUTEUR",
-      "chauffeurAssigne": "Enlèvement autonome (Sous-distributeur)"
+      "chauffeurAssigne": "Enlèvement autonome (Sous-distributeur)",
+      "livraisons": [
+        {
+          "tonnes": 20,
+          "date": "06/10/2026"
+        },
+        {
+          "tonnes": 20,
+          "date": "11/10/2026"
+        },
+        {
+          "tonnes": 5,
+          "date": "15/10/2026"
+        }
+      ],
+      "fusionDe": [
+        1791928118612
+      ]
     },
     {
       "id": 104,
@@ -295,12 +555,21 @@
       "tonnage": 5,
       "prixVenteTonne": 75000,
       "totalVente": 375000,
-      "paiements": [],
-      "statutLivraison": "EN_ATTENTE",
-      "chauffeurAssigne": null,
+      "paiements": [
+        {
+          "id": 1793789062423,
+          "date": "04/11/2026",
+          "montant": 373000,
+          "mode": "Espèces",
+          "ref": "T money ref 20406839772 chez l'agent 18144"
+        }
+      ],
+      "statutLivraison": "LIVRE",
+      "chauffeurAssigne": "Chauffeur Camion Usine",
       "fusionDe": [
         1791804531084
-      ]
+      ],
+      "dateLivraison": "19/12/2026"
     },
     {
       "id": 1791804433589,
@@ -312,9 +581,144 @@
       "tonnage": 5,
       "prixVenteTonne": 75000,
       "totalVente": 375000,
-      "paiements": [],
-      "statutLivraison": "EN_ATTENTE",
-      "chauffeurAssigne": null
+      "paiements": [
+        {
+          "id": 1793552710539,
+          "date": "01/11/2026",
+          "montant": 50000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 0539"
+        },
+        {
+          "id": 1797693939500,
+          "date": "19/12/2026",
+          "montant": 325000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 9500"
+        }
+      ],
+      "statutLivraison": "LIVRE",
+      "chauffeurAssigne": "Chauffeur Camion Usine",
+      "dateLivraison": "19/12/2026"
+    },
+    {
+      "id": 1792847311821,
+      "date": "24/10/2026",
+      "client": "Dodji Driver",
+      "canal": "SOUS_DISTRIBUTEUR",
+      "telephone": "+228 99 58 84 67",
+      "destination": "Sous distributeur",
+      "tonnage": 5,
+      "prixVenteTonne": 74000,
+      "totalVente": 370000,
+      "paiements": [
+        {
+          "id": 1792847311817,
+          "date": "24/10/2026",
+          "montant": 370000,
+          "mode": "Espèces / Virement",
+          "ref": "Acompte initial à la commande"
+        }
+      ],
+      "statutLivraison": "AUTONOME_SOUS_DISTRIBUTEUR",
+      "chauffeurAssigne": "Enlèvement autonome (Sous-distributeur)"
+    },
+    {
+      "id": 1793487301246,
+      "date": "31/10/2026",
+      "client": "Da Marie",
+      "canal": "SOUS_DISTRIBUTEUR",
+      "telephone": "99456802",
+      "destination": "Boloumondji",
+      "tonnage": 5,
+      "prixVenteTonne": 75000,
+      "totalVente": 375000,
+      "paiements": [
+        {
+          "id": 1793487301245,
+          "date": "31/10/2026",
+          "montant": 375000,
+          "mode": "Espèces / Virement",
+          "ref": "Acompte initial à la commande"
+        }
+      ],
+      "statutLivraison": "AUTONOME_SOUS_DISTRIBUTEUR",
+      "chauffeurAssigne": "Enlèvement autonome (Sous-distributeur)"
+    },
+    {
+      "id": 1793789427187,
+      "date": "04/11/2026",
+      "client": "Tonoukouti",
+      "canal": "SOUS_DISTRIBUTEUR",
+      "telephone": "97345617",
+      "destination": "Tonoukouti",
+      "tonnage": 10,
+      "prixVenteTonne": 75000,
+      "totalVente": 750000,
+      "paiements": [
+        {
+          "id": 1797694016291,
+          "date": "19/12/2026",
+          "montant": 650000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 6291"
+        }
+      ],
+      "statutLivraison": "AUTONOME_SOUS_DISTRIBUTEUR",
+      "chauffeurAssigne": "Enlèvement autonome (Sous-distributeur)"
+    },
+    {
+      "id": 1797692607902,
+      "date": "19/12/2026",
+      "client": "Awoide",
+      "canal": "CHANTIER_USINE",
+      "telephone": "90083469",
+      "destination": "Aveta",
+      "tonnage": 20,
+      "prixVenteTonne": 73000,
+      "totalVente": 1460000,
+      "paiements": [
+        {
+          "id": 1797692607902,
+          "date": "19/12/2026",
+          "montant": 1460000,
+          "mode": "Espèces / Virement",
+          "ref": "Acompte initial à la commande"
+        }
+      ],
+      "statutLivraison": "LIVRE",
+      "chauffeurAssigne": "Chauffeur Camion Usine",
+      "dateLivraison": "19/12/2026"
+    },
+    {
+      "id": 1797692808816,
+      "date": "19/12/2026",
+      "client": "Tonoukouti",
+      "canal": "CHANTIER_USINE",
+      "telephone": "90920765",
+      "destination": "Tonoukouti",
+      "tonnage": 25,
+      "prixVenteTonne": 75000,
+      "totalVente": 1875000,
+      "paiements": [
+        {
+          "id": 1797692808815,
+          "date": "19/12/2026",
+          "montant": 1865000,
+          "mode": "Espèces / Virement",
+          "ref": "Acompte initial à la commande"
+        },
+        {
+          "id": 1797693911777,
+          "date": "19/12/2026",
+          "montant": 10000,
+          "mode": "Espèces",
+          "ref": "Reçu Tranche 1777"
+        }
+      ],
+      "statutLivraison": "LIVRE",
+      "chauffeurAssigne": "Chauffeur Camion Usine",
+      "dateLivraison": "19/12/2026"
     }
   ],
   "rotationsCamions": [
@@ -332,9 +736,68 @@
     }
   ],
   "version": 13,
-  "lastUpdated": 1792618998063,
-  "repertoireChauffeurs": [],
-  "chauffeurs": [],
+  "lastUpdated": 1797695654945,
+  "repertoireChauffeurs": [
+    {
+      "id": 1,
+      "nom": "Chauffeur Kossi",
+      "tel": "91 40 50 60",
+      "immat": "TG-8845-BL",
+      "tonnage": 27
+    },
+    {
+      "id": 2,
+      "nom": "Chauffeur Yawo",
+      "tel": "90 12 34 56",
+      "immat": "TG-4521-AY",
+      "tonnage": 25
+    },
+    {
+      "id": 3,
+      "nom": "Chauffeur Koffi",
+      "tel": "92 33 44 55",
+      "immat": "TG-6712-BA",
+      "tonnage": 30
+    },
+    {
+      "id": 4,
+      "nom": "Chauffeur Mawuli",
+      "tel": "98 77 66 55",
+      "immat": "TG-9901-AZ",
+      "tonnage": 25
+    },
+    {
+      "id": 5,
+      "nom": "Chauffeur Mensah",
+      "tel": "93 21 45 67",
+      "immat": "TG-3342-BX",
+      "tonnage": 20
+    }
+  ],
+  "chauffeurs": [
+    {
+      "id": 1792013526496,
+      "telephone": "96651164",
+      "nom_chauffeur": "Benjamin",
+      "immatriculation": "TG 9083 BI",
+      "date_creation": 1792013526496
+    },
+    {
+      "id": 1792648724157,
+      "telephone": "71017689",
+      "nom_chauffeur": "Abraham",
+      "immatriculation": "TG 8034 BM",
+      "date_creation": 1792648724157
+    },
+    {
+      "id": 1793788938398,
+      "telephone": "98132764",
+      "nom_chauffeur": "Mignona",
+      "immatriculation": "TG 1937 BL",
+      "date_creation": 1793788938398
+    }
+  ],
   "chauffeursSupprimes": {},
-  "chauffeursReset": 1791964336861
+  "chauffeursReset": 1791964336861,
+  "codePINDate": 1791848389170
 }
