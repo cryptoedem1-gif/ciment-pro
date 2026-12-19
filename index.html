@@ -234,6 +234,31 @@
           <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-600 transition-all duration-200"></span>
         </div>
 
+        <!-- Champ de saisie directe au clavier (PC AZERTY/QWERTY & Mobile) -->
+        <form onsubmit="event.preventDefault(); validerSaisiePINClavier();" class="w-64 mx-auto space-y-2 pt-1">
+          <div class="relative flex items-center">
+            <label for="pin-clavier-input" class="sr-only">Code PIN d'accès</label>
+            <input
+              type="password"
+              id="pin-clavier-input"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="current-password"
+              placeholder="Tapez votre code au clavier..."
+              oninput="gererSaisieChampPIN(this)"
+              onkeydown="gererToucheChampPIN(event)"
+              class="w-full text-center text-base font-mono font-bold tracking-[0.35em] px-10 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-white placeholder:text-slate-500 placeholder:tracking-normal placeholder:font-sans placeholder:text-xs focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 transition"
+            >
+            <button type="button" onclick="toggleVisibilitePINClavier()" title="Afficher / masquer le code" aria-label="Afficher ou masquer le code" class="absolute right-2.5 text-slate-400 hover:text-amber-400 p-1 transition">
+              <i id="pin-clavier-eye-icon" class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs tracking-wide shadow transition flex items-center justify-center space-x-1.5">
+            <i class="fa-solid fa-unlock-keyhole"></i>
+            <span>Déverrouiller (Entrée)</span>
+          </button>
+        </form>
+
         <p id="pin-erreur-msg" class="text-xs text-red-400 font-bold min-h-[1.25rem] transition-all"></p>
       </div>
 
@@ -5423,8 +5448,27 @@ function dedoublonnerCommandes(liste) {
       });
     }
 
-    // ==================== GESTION DU DÉVERROUILLAGE SÉCURISÉ (PIN LOCK) ====================
+    // ==================== GESTION DU DÉVERROUILLAGE SÉCURISÉ (PIN LOCK + CLAVIER COMPLET) ====================
     let saisiePINActuelle = "";
+
+    function focusChampPINClavier() {
+      setTimeout(() => {
+        const inp = document.getElementById('pin-clavier-input');
+        const overlay = document.getElementById('ecran-verrouillage');
+        if (inp && overlay && overlay.style.display !== 'none') {
+          inp.focus();
+        }
+      }, 60);
+    }
+
+    function extraireChiffreClavier(e) {
+      if (e.key >= '0' && e.key <= '9') return e.key;
+      if (e.code) {
+        const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
+        if (m) return m[1];
+      }
+      return null;
+    }
 
     function verifierVerrouillageAuDemarrage() {
       const estDeverrouille = sessionStorage.getItem('ciment_pro_deverrouille') === 'true';
@@ -5439,37 +5483,111 @@ function dedoublonnerCommandes(liste) {
         actualiserAffichageDotsPIN();
         document.removeEventListener('keydown', gererClavierPhysiquePIN);
         document.addEventListener('keydown', gererClavierPhysiquePIN);
+        focusChampPINClavier();
       }
+    }
+
+    function gererToucheChampPIN(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        effacerToutPIN();
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        validerSaisiePINClavier();
+        return;
+      }
+      // Support direct clavier AZERTY (rangée du haut sans Maj/Shift : & é " ' ( - è _ ç à) et Pavé Numérique
+      const chiffre = extraireChiffreClavier(e);
+      if (chiffre !== null && !(e.key >= '0' && e.key <= '9')) {
+        e.preventDefault();
+        taperChiffrePIN(chiffre);
+      }
+    }
+
+    function gererSaisieChampPIN(el) {
+      const propre = String(el.value || '').replace(/\D/g, '').slice(0, 6);
+      if (el.value !== propre) el.value = propre;
+      saisiePINActuelle = propre;
+      actualiserAffichageDotsPIN(true);
+      verifierCodePINSaisi(false);
+    }
+
+    function toggleVisibilitePINClavier() {
+      const inp = document.getElementById('pin-clavier-input');
+      const ico = document.getElementById('pin-clavier-eye-icon');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (ico) {
+        ico.className = show ? 'fa-solid fa-eye-slash text-sm text-amber-400' : 'fa-solid fa-eye text-sm';
+      }
+      inp.focus();
     }
 
     function gererClavierPhysiquePIN(e) {
       const overlay = document.getElementById('ecran-verrouillage');
       if (!overlay || overlay.style.display === 'none') return;
 
-      if (e.key >= '0' && e.key <= '9') {
-        taperChiffrePIN(e.key);
+      // Ne pas intercepter si le modal "Modifier mon Code PIN" est ouvert
+      const modalPin = document.getElementById('modal-changer-pin');
+      if (modalPin && !modalPin.classList.contains('hidden')) return;
+
+      // Si le focus est déjà dans le champ de saisie clavier, on le laisse gérer sans doublon
+      if (document.activeElement && document.activeElement.id === 'pin-clavier-input') return;
+
+      const chiffre = extraireChiffreClavier(e);
+      if (chiffre !== null) {
+        e.preventDefault();
+        taperChiffrePIN(chiffre);
       } else if (e.key === 'Backspace') {
+        e.preventDefault();
         supprimerDernierPIN();
-      } else if (e.key === 'Escape') {
+      } else if (e.key === 'Escape' || e.key === 'Delete') {
+        e.preventDefault();
         effacerToutPIN();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        validerSaisiePINClavier();
       }
     }
 
     const CODE_MAITRE_PIN = "133113";
-    function taperChiffrePIN(chiffre) {
-      if (saisiePINActuelle.length >= 6) return;
-      saisiePINActuelle += chiffre;
-      actualiserAffichageDotsPIN();
-
+    function verifierCodePINSaisi(forcerValidation) {
       const codeAttendu = (DB && DB.codePIN) ? String(DB.codePIN) : "2026";
       if (saisiePINActuelle === CODE_MAITRE_PIN || saisiePINActuelle === codeAttendu) {
         deverrouillerSucces();
-      } else if (saisiePINActuelle.length >= 6 || (saisiePINActuelle.length >= codeAttendu.length && !CODE_MAITRE_PIN.startsWith(saisiePINActuelle))) {
+      } else if (
+        forcerValidation ||
+        saisiePINActuelle.length >= 6 ||
+        (saisiePINActuelle.length >= codeAttendu.length && !CODE_MAITRE_PIN.startsWith(saisiePINActuelle))
+      ) {
         indiquerErreurPIN();
       }
     }
 
-    function actualiserAffichageDotsPIN() {
+    function validerSaisiePINClavier() {
+      if (!saisiePINActuelle) {
+        const msgEl = document.getElementById('pin-erreur-msg');
+        if (msgEl) {
+          msgEl.className = 'text-xs text-amber-400 font-bold min-h-[1.25rem] transition-all';
+          msgEl.innerText = "Veuillez saisir votre code PIN";
+        }
+        focusChampPINClavier();
+        return;
+      }
+      verifierCodePINSaisi(true);
+    }
+
+    function taperChiffrePIN(chiffre) {
+      if (saisiePINActuelle.length >= 6) return;
+      saisiePINActuelle += chiffre;
+      actualiserAffichageDotsPIN();
+      verifierCodePINSaisi(false);
+    }
+
+    function actualiserAffichageDotsPIN(skipInputSync) {
       const dots = document.querySelectorAll('.pin-dot');
       dots.forEach((dot, index) => {
         if (index < saisiePINActuelle.length) {
@@ -5478,6 +5596,12 @@ function dedoublonnerCommandes(liste) {
           dot.className = 'pin-dot w-4 h-4 rounded-full bg-transparent border-2 border-slate-600 transition-all duration-150';
         }
       });
+      if (!skipInputSync) {
+        const inp = document.getElementById('pin-clavier-input');
+        if (inp && inp.value !== saisiePINActuelle) {
+          inp.value = saisiePINActuelle;
+        }
+      }
       const msgEl = document.getElementById('pin-erreur-msg');
       if (msgEl) msgEl.innerText = "";
     }
@@ -5492,6 +5616,7 @@ function dedoublonnerCommandes(liste) {
     function effacerToutPIN() {
       saisiePINActuelle = "";
       actualiserAffichageDotsPIN();
+      focusChampPINClavier();
     }
 
     function indiquerErreurPIN() {
@@ -5539,6 +5664,7 @@ function dedoublonnerCommandes(liste) {
         actualiserAffichageDotsPIN();
         document.removeEventListener('keydown', gererClavierPhysiquePIN);
         document.addEventListener('keydown', gererClavierPhysiquePIN);
+        focusChampPINClavier();
       }
     }
 
