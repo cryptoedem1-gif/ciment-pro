@@ -1892,6 +1892,25 @@
             <option value="CD N° 21/1-C-SAR/COD">CD N° 21/1-C-SAR/COD (31/08/2026 - 100 Tonnes)</option>
           </select>
         </div>
+
+        <!-- Pièce jointe Photo / Scan du Reçu CODIMAC -->
+        <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="recu-photo-input" class="text-xs font-bold text-slate-700 flex items-center space-x-1.5 cursor-pointer">
+              <i class="fa-solid fa-camera text-amber-600"></i>
+              <span>Photo / Scan du Reçu (gardé dans la base)</span>
+            </label>
+            <button type="button" id="btn-retirer-photo-recu" onclick="effacerPhotoRecuCODIMAC()" class="hidden text-[10px] font-bold text-red-600 hover:underline">Retirer</button>
+          </div>
+          <input type="file" id="recu-photo-input" accept="image/*" onchange="previsualiserPhotoRecuCODIMAC(this)" class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 cursor-pointer">
+          <div id="recu-photo-preview-box" class="hidden pt-1 flex items-center space-x-2.5">
+            <img id="recu-photo-preview-img" src="" alt="Aperçu reçu" class="w-16 h-16 object-cover rounded-lg border border-slate-200 shadow-2xs">
+            <div class="text-[11px] text-emerald-700 font-semibold">
+              <p id="recu-photo-status">✅ Photo prête à être enregistrée</p>
+              <p class="text-[10px] text-slate-500">Compressée automatiquement pour une synchro rapide</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="pt-3 border-t border-slate-100 flex space-x-2">
@@ -2352,6 +2371,49 @@
     </div>
   </div>
 
+
+
+  <!-- MODAL : VISIONNEUSE PHOTO / SCAN REÇU CODIMAC -->
+  <div id="modal-voir-photo-recu" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 z-[90] hidden no-print" onclick="if(event.target===this) closeModal('modal-voir-photo-recu')">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 space-y-3 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-image"></i>
+          </div>
+          <div>
+            <h3 id="voir-recu-titre" class="font-extrabold text-slate-900 text-base">Reçu CODIMAC</h3>
+            <p id="voir-recu-sous-titre" class="text-xs text-slate-500">Pièce justificative archivée dans la base</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-voir-photo-recu')" class="text-slate-400 hover:text-slate-700 p-1 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-auto bg-slate-100 rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[260px]">
+        <img id="voir-recu-img" src="" alt="Scan Reçu CODIMAC" class="max-h-[62vh] max-w-full object-contain rounded-lg shadow">
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="telechargerPhotoRecuOuvert()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-xs flex items-center space-x-1.5 cursor-pointer">
+            <i class="fa-solid fa-download"></i><span>Télécharger</span>
+          </button>
+          <button type="button" onclick="imprimerPhotoRecuOuvert()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-xs flex items-center space-x-1.5 cursor-pointer">
+            <i class="fa-solid fa-print"></i><span>Imprimer</span>
+          </button>
+          <button type="button" onclick="remplacerPhotoRecuOuvert()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-xs px-3 py-2 rounded-lg flex items-center space-x-1.5 cursor-pointer">
+            <i class="fa-solid fa-camera"></i><span>Remplacer</span>
+          </button>
+        </div>
+        <button type="button" onclick="supprimerPhotoRecuOuvert()" class="text-xs text-red-600 hover:bg-red-50 font-bold px-3 py-2 rounded-lg cursor-pointer">
+          <i class="fa-solid fa-trash mr-1"></i>Retirer la photo
+        </button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="input-joindre-photo-recu-existant" accept="image/*" class="hidden" onchange="traiterPhotoRecuExistant(this)">
 
   <!-- MODAL : MODIFIER UNE COMMANDE CLIENT (DROIT À L'ERREUR) -->
   <div id="modal-modifier-commande" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-[85] hidden no-print">
@@ -3022,7 +3084,18 @@ function dedoublonnerCommandes(liste) {
           if (!r || setSupRecu.has(String(r.id))) return;
           const k = String(r.id);
           const prev = mapR.get(k);
-          if (!prev || (Number(r.maj) || 0) >= (Number(prev.maj) || 0)) mapR.set(k, r);
+          if (!prev) {
+            mapR.set(k, Object.assign({}, r));
+          } else {
+            const gagnant = (Number(r.maj) || 0) >= (Number(prev.maj) || 0) ? r : prev;
+            const perdant = gagnant === r ? prev : r;
+            const fusionRecu = Object.assign({}, perdant, gagnant);
+            if (!fusionRecu.photo && !fusionRecu.photoSupprimee && perdant.photo) {
+              fusionRecu.photo = perdant.photo;
+              fusionRecu.photoNom = perdant.photoNom;
+            }
+            mapR.set(k, fusionRecu);
+          }
         });
         fusion.recusCODIMAC = Array.from(mapR.values()).sort((x, y) => (Number(y.id) || 0) - (Number(x.id) || 0));
 
@@ -3170,7 +3243,15 @@ function dedoublonnerCommandes(liste) {
     // Sauvegarder en local ET propager immédiatement à tous les serveurs
     async function sauverDB(nePasEnvoyerServeur = false) {
       DB.lastUpdated = Date.now();
-      localStorage.setItem('ciment_pro_db', JSON.stringify(DB));
+      try {
+        localStorage.setItem('ciment_pro_db', JSON.stringify(DB));
+      } catch (e) {
+        try {
+          const copieLegere = JSON.parse(JSON.stringify(DB));
+          (copieLegere.recusCODIMAC || []).forEach(r => { if (r.photo) delete r.photo; });
+          localStorage.setItem('ciment_pro_db', JSON.stringify(copieLegere));
+        } catch (_) {}
+      }
       rafraichirInterface();
 
       if (!nePasEnvoyerServeur) {
@@ -4363,8 +4444,8 @@ function dedoublonnerCommandes(liste) {
         if (cmdActive.rap <= 0) cmdActive.solde = true;
       }
 
-      // Ajouter aux reçus CODIMAC
-      DB.recusCODIMAC.unshift({
+      // Ajouter aux reçus CODIMAC (avec photo attachée si sélectionnée)
+      const nouveauRecu = {
         id: Date.now(),
         numero: numero,
         date: new Date(date).toLocaleDateString('fr-FR'),
@@ -4373,7 +4454,13 @@ function dedoublonnerCommandes(liste) {
         commandes: cmdRef,
         caisse: "Caisse CODIMAC",
         tonnes: tonnesEquiv
-      });
+      };
+      if (window._photoRecuCodimacTemp) {
+        nouveauRecu.photo = window._photoRecuCodimacTemp;
+        nouveauRecu.photoNom = window._photoRecuCodimacNom || ('recu_' + numero.replace(/[^a-zA-Z0-9_-]/g, '') + '.jpg');
+      }
+      DB.recusCODIMAC.unshift(nouveauRecu);
+      effacerPhotoRecuCODIMAC();
 
       sauverDB();
       closeModal('modal-paiement-codimac');
@@ -4903,10 +4990,13 @@ function dedoublonnerCommandes(liste) {
           '<td class="p-3 font-black text-emerald-700 text-sm">' + fmtCFA(r.montant) + '</td>' +
           '<td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">Encaissé par CODIMAC</span></td>' +
           '<td class="p-3 text-right whitespace-nowrap space-x-1">' +
+            (r.photo
+              ? '<button onclick="voirPhotoRecuCODIMAC(' + r.id + ')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-[10px] px-2 py-1 rounded-lg inline-flex items-center space-x-1 cursor-pointer" title="Voir la photo du reçu archivé"><i class="fa-solid fa-image"></i><span>Voir Reçu</span></button>'
+              : '<button onclick="joindrePhotoRecuExistant(' + r.id + ')" class="bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-800 border border-slate-200 font-bold text-[10px] px-2 py-1 rounded-lg inline-flex items-center space-x-1 cursor-pointer" title="Joindre une photo/scan à ce reçu"><i class="fa-solid fa-camera"></i><span>Joindre</span></button>') +
             (Number(r.id) > 1e12 ? (
               '<button onclick="modifierRecuCODIMAC(' + r.id + ')" class="text-blue-600 hover:bg-blue-50 px-1.5 py-1 rounded text-[11px]" title="Modifier ce reçu"><i class="fa-solid fa-pen"></i></button>' +
               '<button onclick="supprimerRecuCODIMAC(' + r.id + ')" class="text-red-600 hover:bg-red-50 px-1.5 py-1 rounded text-[11px]" title="Supprimer ce reçu"><i class="fa-solid fa-trash"></i></button>'
-            ) : '<span class="text-[10px] text-slate-300">Archive</span>') +
+            ) : '') +
           '</td>' +
         '</tr>';
       });
@@ -6109,6 +6199,162 @@ function dedoublonnerCommandes(liste) {
       DB.detteActive.tonnesPayees = Math.round((sommeActifs / 71000) * 10) / 10;
       DB.detteActive.rapMontant = Math.max(0, total - sommeActifs);
       DB.detteActive.rapTonnes = Math.max(0, Math.round((DB.detteActive.rapMontant / 71000) * 10) / 10);
+    }
+
+
+    // ==================== ARCHIVAGE & VISIONNEUSE PHOTOS DES REÇUS CODIMAC ====================
+    window._photoRecuCodimacTemp = null;
+    window._photoRecuCodimacNom = null;
+    window._recuPhotoCibleId = null;
+    window._recuPhotoOuvertId = null;
+
+    function compresserImageRecu(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Lecture fichier impossible'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(reader.result);
+          img.onload = () => {
+            const MAX_W = 1000;
+            let w = img.width, h = img.height;
+            if (w > MAX_W) {
+              h = Math.round((h * MAX_W) / w);
+              w = MAX_W;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function previsualiserPhotoRecuCODIMAC(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) { effacerPhotoRecuCODIMAC(); return; }
+      try {
+        const dataUrl = await compresserImageRecu(file);
+        window._photoRecuCodimacTemp = dataUrl;
+        window._photoRecuCodimacNom = file.name || 'recu_codimac.jpg';
+        const kb = Math.round((dataUrl.length * 0.75) / 1024);
+        const box = document.getElementById('recu-photo-preview-box');
+        const img = document.getElementById('recu-photo-preview-img');
+        const st = document.getElementById('recu-photo-status');
+        const btnR = document.getElementById('btn-retirer-photo-recu');
+        if (img) img.src = dataUrl;
+        if (st) st.innerText = '✅ Photo prête (' + kb + ' Ko)';
+        if (box) box.classList.remove('hidden');
+        if (btnR) btnR.classList.remove('hidden');
+      } catch (e) {
+        alert("Impossible de lire cette image. Veuillez réessayer.");
+      }
+    }
+
+    function effacerPhotoRecuCODIMAC() {
+      window._photoRecuCodimacTemp = null;
+      window._photoRecuCodimacNom = null;
+      const inp = document.getElementById('recu-photo-input');
+      if (inp) inp.value = '';
+      const box = document.getElementById('recu-photo-preview-box');
+      if (box) box.classList.add('hidden');
+      const btnR = document.getElementById('btn-retirer-photo-recu');
+      if (btnR) btnR.classList.add('hidden');
+    }
+
+    function voirPhotoRecuCODIMAC(recuId) {
+      const r = (DB.recusCODIMAC || []).find(x => String(x.id) === String(recuId));
+      if (!r || !r.photo) {
+        alert("Aucune photo attachée à ce reçu.");
+        return;
+      }
+      window._recuPhotoOuvertId = r.id;
+      const titre = document.getElementById('voir-recu-titre');
+      const sub = document.getElementById('voir-recu-sous-titre');
+      const img = document.getElementById('voir-recu-img');
+      if (titre) titre.innerText = 'Reçu CODIMAC N° ' + r.numero + ' — ' + fmtCFA(r.montant);
+      if (sub) sub.innerText = 'Date : ' + r.date + ' • ' + r.tonnes + ' Tonnes • ' + (r.commandes || 'CODIMAC');
+      if (img) img.src = r.photo;
+      openModal('modal-voir-photo-recu');
+    }
+
+    function joindrePhotoRecuExistant(recuId) {
+      window._recuPhotoCibleId = recuId;
+      const inp = document.getElementById('input-joindre-photo-recu-existant');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    async function traiterPhotoRecuExistant(input) {
+      const file = input && input.files && input.files[0];
+      if (!file || !window._recuPhotoCibleId) return;
+      const r = (DB.recusCODIMAC || []).find(x => String(x.id) === String(window._recuPhotoCibleId));
+      if (!r) return;
+      try {
+        const dataUrl = await compresserImageRecu(file);
+        r.photo = dataUrl;
+        r.photoNom = file.name || ('recu_' + String(r.numero).replace(/[^a-zA-Z0-9_-]/g, '') + '.jpg');
+        delete r.photoSupprimee;
+        r.maj = Date.now();
+        sauverDB();
+        const kb = Math.round((dataUrl.length * 0.75) / 1024);
+        alert('✅ Photo du reçu N° ' + r.numero + ' enregistrée dans la base (' + kb + ' Ko) et synchronisée !');
+        if (String(window._recuPhotoOuvertId) === String(r.id)) {
+          const img = document.getElementById('voir-recu-img');
+          if (img) img.src = dataUrl;
+        }
+      } catch (e) {
+        alert("Erreur lors de l'ajout de la photo.");
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function remplacerPhotoRecuOuvert() {
+      if (!window._recuPhotoOuvertId) return;
+      joindrePhotoRecuExistant(window._recuPhotoOuvertId);
+    }
+
+    function telechargerPhotoRecuOuvert() {
+      const r = (DB.recusCODIMAC || []).find(x => String(x.id) === String(window._recuPhotoOuvertId));
+      if (!r || !r.photo) return;
+      const a = document.createElement('a');
+      a.href = r.photo;
+      a.download = r.photoNom || ('Recu_CODIMAC_' + String(r.numero).replace(/[^a-zA-Z0-9_-]/g, '') + '.jpg');
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 300);
+    }
+
+    function imprimerPhotoRecuOuvert() {
+      const r = (DB.recusCODIMAC || []).find(x => String(x.id) === String(window._recuPhotoOuvertId));
+      if (!r || !r.photo) return;
+      const w = window.open('', '_blank');
+      if (!w) { alert("Autorisez l'ouverture d'onglet pour imprimer."); return; }
+      w.document.write('<!DOCTYPE html><html><head><title>Reçu CODIMAC ' + r.numero + '</title><style>body{margin:0;padding:20px;font-family:sans-serif;text-align:center}img{max-width:100%;max-height:88vh;border:1px solid #ddd}p{font-size:13px;color:#333}</style></head><body><p><strong>Reçu CODIMAC N° ' + r.numero + '</strong> — ' + r.date + ' — ' + fmtCFA(r.montant) + ' (' + r.tonnes + ' T)</p><img src="' + r.photo + '" onload="window.print()"></body></html>');
+      w.document.close();
+    }
+
+    function supprimerPhotoRecuOuvert() {
+      const r = (DB.recusCODIMAC || []).find(x => String(x.id) === String(window._recuPhotoOuvertId));
+      if (!r) return;
+      if (!confirm("Retirer uniquement la photo du reçu N° " + r.numero + " ? (Le règlement de " + fmtCFA(r.montant) + " reste conservé).")) return;
+      delete r.photo;
+      delete r.photoNom;
+      r.photoSupprimee = true;
+      r.maj = Date.now();
+      sauverDB();
+      closeModal('modal-voir-photo-recu');
     }
 
     // ==================== EXPORT EXCEL (.CSV) & SAUVEGARDE DE SÉCURITÉ (.JSON) ====================

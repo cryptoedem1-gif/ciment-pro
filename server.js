@@ -319,7 +319,19 @@ function fusionnerBases(dbA, dbB) {
       if (!r || setSupRecu.has(String(r.id))) return;
       const k = String(r.id);
       const prev = mapR.get(k);
-      if (!prev || (Number(r.maj) || 0) >= (Number(prev.maj) || 0)) mapR.set(k, r);
+      if (!prev) {
+        mapR.set(k, Object.assign({}, r));
+      } else {
+        const gagnant = (Number(r.maj) || 0) >= (Number(prev.maj) || 0) ? r : prev;
+        const perdant = gagnant === r ? prev : r;
+        const fusionRecu = Object.assign({}, perdant, gagnant);
+        // Conserver la photo si l'un des deux appareils l'a (sauf suppression explicite photoSupprimee)
+        if (!fusionRecu.photo && !fusionRecu.photoSupprimee && perdant.photo) {
+          fusionRecu.photo = perdant.photo;
+          fusionRecu.photoNom = perdant.photoNom;
+        }
+        mapR.set(k, fusionRecu);
+      }
     });
     fusion.recusCODIMAC = Array.from(mapR.values()).sort((x, y) => (Number(y.id) || 0) - (Number(x.id) || 0));
 
